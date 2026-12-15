@@ -755,8 +755,8 @@ btn.addEventListener('click',()=>{
   if(playing){P.pauseVideo();want=false;try{localStorage.setItem('gui12b2-nhac','tat')}catch(e){}}
   else{want=true;try{localStorage.setItem('gui12b2-nhac','bat')}catch(e){}P.unMute();P.playVideo();fade()}
 });
-// official upload on the 30 Pictures channel (OST Cảm Ơn Người Đã Thức Cùng Tôi)
-const IDS=[ID];let idx=0,armed=false;
+// official uploads on the 30 Pictures channel (OST Cảm Ơn Người Đã Thức Cùng Tôi): the song, one retry, then the official karaoke (instrumental) cut
+const IDS=[ID,ID,'1Q_7fplNQt4'];let idx=0,armed=false;
 function make(){
   const id=IDS[idx];
   if(!document.getElementById('ytp')){const d=document.createElement('div');d.id='ytp';box.querySelector('.yt').append(d)}
@@ -767,7 +767,7 @@ function make(){
         if(want||pending){start();if(!armed){armed=true;EVTS.forEach(t=>addEventListener(t,onGesture,true))}}},
       onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){box.hidden=false;root.classList.add('has-music')}ui(e.data===YT.PlayerState.PLAYING||e.data===YT.PlayerState.BUFFERING)},
       onError:()=>{ready=false;ui(false);try{P.destroy()}catch(e){}
-        if(++idx<IDS.length)make();else{box.hidden=true;root.classList.remove('has-music')}}
+        if(++idx<IDS.length)setTimeout(make,1200);else{box.hidden=true;root.classList.remove('has-music')}}
     }});
   // show the bar once the player is ready even before sound is allowed, so the play button is reachable
   setTimeout(()=>{if(ready&&IDS[idx]===id){box.hidden=false;root.classList.add('has-music')}},2500);
