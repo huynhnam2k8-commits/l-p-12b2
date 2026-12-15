@@ -801,7 +801,7 @@ function start(){live=true;dbg('start: ready='+ready+' playing='+playing);if(fai
 function onGesture(e){if(!want||failed||box.contains(e.target))return;if(!audible())start()}
 window.gui12b2Music=()=>{dbg('open letter -> music');want=true;start()};
 btn.addEventListener('click',()=>{if(!ready)return;try{if(audible()){P.pauseVideo();want=false}else{want=true;start()}}catch(e){}});
-window.onYouTubeIframeAPIReady=()=>{dbg('YT API loaded');
+window.onYouTubeIframeAPIReady=()=>{dbg('YT API loaded');if(/[?&]nomusic/.test(location.search))return;
   P=new YT.Player('ytp',{videoId:IDS[0],width:160,height:90,
     playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,disablekb:1,iv_load_policy:3,origin:location.origin},
     events:{
