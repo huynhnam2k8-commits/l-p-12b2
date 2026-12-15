@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy đổi V-SAT khối B</title>
+<meta name="claude:search" content="Công cụ quy đổi điểm thi V-SAT sang điểm thi tốt nghiệp THPT cho tổ hợp B00 (Toán, Hóa học, Sinh học) theo bảng bách phân vị năm 2026. Nhập hoặc kéo điểm ba môn để xem điểm quy đổi từng môn, nhóm thứ hạng và tổng điểm thang 30. Giao diện xanh dương và chữ thập đỏ kiểu trường y, có đường quy đổi vẽ trên lưới giấy điện tim. Còn gọi là máy tính quy đổi điểm V-SAT, V-SAT converter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: CTUMP royal-blue band on ECG paper, a white lab-result slip, one signature: the conversion curve on ECG grid with gliding dots. Barlow Condensed for readouts, Be Vietnam Pro for text. Red only for the pulse. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08192f);--sheet:light-dark(#fff,#0d2342);--ink:light-dark(#0B2545,#e8f0fb);--mute:light-dark(#4a5d78,#a3b5cd);--blue:light-dark(#2952A2,#1c3c7a);--navy:light-dark(#0B2545,#040d1b);--line:light-dark(#d6e2f2,#22406b);--grid:light-dark(#e9f0fa,#132c50);--red:light-dark(#D7263D,#ff6b7d);--toan:light-dark(#2952A2,#8fb4ff);--hoa:light-dark(#c25a14,#ffa463);--sinh:light-dark(#11805b,#4fd1a1);--bc:var(--toan)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background-color:var(--blue);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;color:#fff;padding-block:clamp(20px,3vw,34px) 92px}
+.top{display:flex;align-items:center;gap:12px;margin:0;font-weight:500;color:#e4ecfb}
+.mark{width:34px;height:34px;flex:none}
+.hero h1{font-size:clamp(36px,5vw,52px);max-width:24ch;margin-top:clamp(18px,3vw,30px)}
+.lede{max-width:60ch;margin:14px 0 0;color:#d6e2f8}
+.in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+.in:nth-child(2){animation-delay:.08s}.in:nth-child(3){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.ecg{display:block;width:100%;height:auto;margin-top:clamp(14px,2.4vw,26px);overflow:visible}
+.ecg path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw 2s cubic-bezier(.65,0,.35,1) .3s both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ecg .dot{fill:var(--red);stroke:#fff;stroke-width:2.5;animation:pop .35s 2.2s both}
+.ecg .ring{fill:none;stroke:#fff;stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;animation:beat 1.6s ease-out 2.4s infinite}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@keyframes beat{0%{opacity:.75;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.2)}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <p class="top in">
+      <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M14 8h6v6h6v6h-6v6h-6v-6H8v-6h6z" fill="#D7263D"/></svg>
+      <span>Tặng tập thể lớp 12B2 (2K9), lớp thầy Hồ Viết Thống</span>
+    </p>
+    <h1 class="in">Quy đổi điểm V-SAT sang điểm thi THPT, khối B</h1>
+    <p class="lede in">Nhập điểm V-SAT ba môn Toán, Hóa học, Sinh học. App đổi từng môn sang thang 10 của kỳ thi tốt nghiệp THPT theo bảng quy đổi năm 2026, rồi cộng tổng tổ hợp B00.</p>
+  </div>
+  <svg class="ecg" viewBox="0 0 1200 90" aria-hidden="true">
+    <path pathLength="1" d="M0 60L204 60Q212 50 220 60L236 60L242 66L250 12L258 76L266 60L286 60Q302 44 318 60L574 60Q582 50 590 60L606 60L612 66L620 12L628 76L636 60L656 60Q672 44 688 60L944 60Q952 50 960 60L976 60L982 66L990 12L998 76L1006 60L1026 60Q1042 44 1058 60L1160 60"/>
+    <circle class="ring" cx="1160" cy="60" r="6"/>
+    <circle class="dot" cx="1160" cy="60" r="6"/>
+  </svg>
+</header>
+
+<style>
+.sheet{background:var(--sheet);border-radius:18px;margin-top:-70px;position:relative;display:grid;grid-template-columns:minmax(0,1fr);box-shadow:0 0 0 1px var(--line),0 30px 60px -36px rgba(11,37,69,.55)}
+@media(min-width:960px){.sheet{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.pane+.pane{border-top:0!important;border-left:1px solid var(--line)}}
+.pane{padding:clamp(18px,2.6vw,32px)}
+.pane+.pane{border-top:1px solid var(--line)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.ph h2{font-size:30px}
+.ph p{margin:0;color:var(--mute);font-size:14px}
+.cols{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;padding:10px 12px 4px 46px}
+.row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;transition:background .35s}
+.row.on{background:color-mix(in srgb,var(--c) 7%,transparent)}
+.tube{width:18px;height:72px;border:2px solid var(--c);border-top-width:9px;border-radius:3px 3px 10px 10px;position:relative;overflow:hidden}
+.tube i{position:absolute;left:0;right:0;bottom:0;height:0;background:color-mix(in srgb,var(--c) 75%,transparent)}
+.lf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.lf label{font-weight:600;font-size:17px}
+.fld{display:flex;align-items:baseline;gap:4px;color:var(--mute)}
+.fld input{width:92px;height:44px;padding:0 10px;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:600;text-align:right;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums;transition:border-color .25s}
+.fld input:focus{border-color:var(--c);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.fld input[aria-invalid=true]{border-color:var(--red)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,0%),var(--line) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--sheet);border:3px solid var(--c);transition:transform .2s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--c)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--sheet);border:3px solid var(--c)}
+.out{text-align:right;min-width:94px}
+.out .num{display:block;font-size:46px}
+.out small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.out small.err{color:var(--red)}
+@media(max-width:520px){.out{min-width:76px}.out .num{font-size:40px}.row{gap:12px;padding-inline:8px}.cols{padding-left:40px}}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px;flex-wrap:wrap;margin-top:12px;padding:16px 12px 0;border-top:2px solid var(--ink)}
+.tot b{display:block;font-size:17px}
+.tot small{display:block;color:var(--mute);font-size:14px;max-width:30ch}
+.big{font-size:clamp(60px,8vw,84px)}
+.big .of{font-size:.38em;color:var(--mute);margin-left:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:500;transition:background .2s,border-color .2s,transform .15s}
+.btn:hover{border-color:var(--toan)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--toan);border-color:var(--toan);color:var(--sheet)}
+.msg{font-size:14px;color:var(--mute);margin:12px 0 0;min-height:1.5em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:500;transition:background .3s,color .3s,border-color .3s}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--sheet)}
+#chart{display:block;width:100%;height:clamp(270px,36vw,390px);margin-top:16px;touch-action:pan-y}
+#chart line.mi{stroke:var(--grid)}#chart line.ma{stroke:var(--line)}
+#chart text{font:13px "Be Vietnam Pro",sans-serif;fill:var(--mute)}
+#chart .cv{fill:none;stroke:var(--c);stroke-width:1.6;opacity:.28;stroke-linejoin:round;transition:opacity .4s,stroke-width .4s}
+#chart .cv.on{opacity:1;stroke-width:2.8}
+#chart .bv{fill:var(--bc);opacity:.11}
+#chart .ch{fill:none;stroke:var(--ink);stroke-dasharray:3 4;opacity:.45}
+#chart .dot circle{fill:var(--c);stroke:var(--sheet);stroke-width:2}
+#chart .dot .halo{opacity:.2;stroke:none}
+#chart .dot:not(.on){opacity:.6}#chart .dot:not(.on) .halo{display:none}
+#chart #ro rect{fill:var(--ink)}#chart #ro text{fill:var(--sheet);font-weight:600}
+.fx{margin:14px 0 0;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;max-width:none}
+.fx b{color:var(--ink);font-weight:600}
+</style>
+<main class="wrap">
+  <section class="sheet" aria-label="Quy đổi điểm">
+    <div class="pane">
+      <div class="ph">
+        <h2>Phiếu quy đổi</h2>
+        <p>Tổ hợp B00, bảng V-SAT năm 2026</p>
+      </div>
+      <div class="cols" aria-hidden="true"><span>Điểm V-SAT (0–150)</span><span>Điểm THPT</span></div>
+
+      <div class="row" id="row-toan" data-k="toan" style="--c:var(--toan)">
+        <div class="tube" aria-hidden="true"><i id="t-toan"></i></div>
+        <div>
+          <div class="lf"><label for="x-toan">Toán</label><span class="fld"><input id="x-toan" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-toan"><span>/150</span></span></div>
+          <input id="r-toan" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Toán">
+        </div>
+        <div class="out"><span class="num" id="y-toan" aria-hidden="true">—</span><small id="b-toan">Chưa nhập</small></div>
+      </div>
+
+      <div class="row" id="row-hoa" data-k="hoa" style="--c:var(--hoa)">
+        <div class="tube" aria-hidden="true"><i id="t-hoa"></i></div>
+        <div>
+          <div class="lf"><label for="x-hoa">Hóa học</label><span class="fld"><input id="x-hoa" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-hoa"><span>/150</span></span></div>
+          <input id="r-hoa" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Hóa học">
+        </div>
+        <div class="out"><span class="num" id="y-hoa" aria-hidden="true">—</span><small id="b-hoa">Chưa nhập</small></div>
+      </div>
+
+      <div class="row" id="row-sinh" data-k="sinh" style="--c:var(--sinh)">
+        <div class="tube" aria-hidden="true"><i id="t-sinh"></i></div>
+        <div>
+          <div class="lf"><label for="x-sinh">Sinh học</label><span class="fld"><input id="x-sinh" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-sinh"><span>/150</span></span></div>
+          <input id="r-sinh" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Sinh học">
+        </div>
+        <div class="out"><span class="num" id="y-sinh" aria-hidden="true">—</span><small id="b-sinh">Chưa nhập</small></div>
+      </div>
+
+      <div class="tot">
+        <div><b>Tổng điểm B00</b><small id="tl">Cần đủ điểm 3 môn để tính tổng.</small></div>
+        <div class="num big" aria-hidden="true"><span id="sum">—</span><span class="of">/30</span></div>
+      </div>
+
+      <div class="acts">
+        <button class="btn pri" id="copy" type="button">Sao chép kết quả</button>
+        <button class="btn" id="demo" type="button">Điền điểm mẫu</button>
+        <button class="btn" id="clear" type="button">Xóa điểm</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+
+    <div class="pane">
+      <div class="ph">
+        <h2>Đường quy đổi</h2>
+        <div class="chips" role="group" aria-label="Chọn môn xem trên biểu đồ">
+          <button class="chip" type="button" data-k="toan" style="--c:var(--toan)" aria-pressed="true">Toán</button>
+          <button class="chip" type="button" data-k="hoa" style="--c:var(--hoa)" aria-pressed="false">Hóa học</button>
+          <button class="chip" type="button" data-k="sinh" style="--c:var(--sinh)" aria-pressed="false">Sinh học</button>
+        </div>
+      </div>
+      <svg id="chart" role="img" aria-label="Đường quy đổi điểm V-SAT (trục ngang, 0 đến 150) sang điểm THPT (trục dọc, 0 đến 10) của môn đang chọn, với điểm của bạn đánh dấu trên đường"></svg>
+      <p class="fx" id="fx"></p>
+    </div>
+  </section>
+</main>
+
+<style>
+.how{display:grid;gap:clamp(28px,4vw,64px);grid-template-columns:minmax(0,1fr);padding-block:clamp(40px,6vw,80px)}
+@media(min-width:900px){.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.how h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:16px}
+.how p,.how li{max-width:62ch}
+.steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font:600 17px "Barlow Condensed",sans-serif}
+.steps b{display:block}
+.rule{font-family:"Barlow Condensed",sans-serif;font-size:clamp(24px,3vw,30px);font-weight:600;margin:6px 0 4px;color:var(--ink)}
+.note{border-top:1px solid var(--line);padding-top:16px;margin-top:22px;color:var(--mute);font-size:15px}
+.note p{margin:0 0 10px}
+.note a{color:var(--toan)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);transition:background .4s;white-space:nowrap}
+@media(max-width:520px){th,td{padding-inline:6px}}
+tr.on td{background:color-mix(in srgb,var(--bc) 15%,transparent);font-weight:600}
+</style>
+<section class="wrap how">
+  <div>
+    <h2>Bảng quy đổi được làm như thế nào</h2>
+    <ol class="steps">
+      <li><span><b>Ghép điểm của cùng thí sinh</b>Mỗi lượt thi V-SAT năm 2026 được ghép với điểm thi tốt nghiệp THPT 2026 của chính thí sinh đó.</span></li>
+      <li><span><b>Chia theo mốc bách phân vị</b>Các mốc top 0,5%, 1%, 2%, 5%, 10%, 20%… 90% được xác định riêng trên phổ điểm V-SAT và phổ điểm THPT, tạo thành từng cặp khoảng tương ứng.</span></li>
+      <li><span><b>Nội suy tuyến tính trong khoảng</b>Điểm của bạn rơi vào khoảng a &lt; x ≤ b của V-SAT thì được đổi sang khoảng c &lt; y ≤ d của THPT theo công thức dưới đây, làm tròn đến 2 chữ số thập phân.</span></li>
+    </ol>
+    <p class="rule">y = c + (x − a) ÷ (b − a) × (d − c)</p>
+    <div class="note">
+      <p>2K9 sẽ thi năm 2027 và dùng bảng quy đổi năm 2027, chỉ được công bố sau kỳ thi tốt nghiệp THPT 2027. Kết quả ở đây dùng bảng 2026 nên chỉ để tham khảo và ước lượng vị trí của mình.</p>
+      <p>Tổng B00 chưa cộng điểm ưu tiên khu vực, đối tượng. Mỗi trường có quy định xét tuyển riêng, hãy đối chiếu đề án tuyển sinh của trường bạn đăng ký.</p>
+      <p>Nguồn số liệu: <a href="https://tuyensinh.ctu.edu.vn/images/upload/TT_TS/2026/Thong-bao-Bang-quy-doi-diem-V-SAT-nam-2026_chinh-thuc.signed.signed.signed.pdf">Thông báo 2156/TB-ĐHCT-ĐT ngày 07/7/2026 của Đại học Cần Thơ</a>, theo Công văn 299/KTĐGQG-PTCCĐG của Trung tâm Khảo thí quốc gia và Đánh giá chất lượng giáo dục.</p>
+    </div>
+  </div>
+  <div>
+    <h2 id="tt">Bảng 2026 môn Toán</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Thứ hạng</th><th>V-SAT (a &lt; x ≤ b)</th><th>THPT (c &lt; y ≤ d)</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--navy);color:#fff;padding-block:clamp(36px,5vw,64px)}
+.foot h2{font-size:clamp(32px,4.4vw,48px);max-width:20ch}
+.foot p{margin:14px 0 0;color:#c9d6ea;max-width:62ch}
+.foot .fine{font-size:14px;color:#9fb2cc;margin-top:28px}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <h2>Chúc cả lớp mùa thi 2027 thật vững vàng.</h2>
+    <p>Hẹn gặp 12B2 trên giảng đường, trong màu áo blouse trắng.</p>
+    <p class="fine">Ứng dụng không chính thức, lấy cảm hứng màu sắc từ Trường Đại học Y Dược Cần Thơ.</p>
+  </div>
+</footer>
+
+<script>
+{
+const L=['>90%','90%','80%','70%','60%','50%','40%','30%','20%','10%','5%','2%','1%','0,5%'];
+const S=[
+ {k:'toan',n:'Toán',p:[[0,0],[61,5],[71.5,5.75],[79,6.25],[86,6.75],[92.5,7.25],[98.5,7.5],[105.5,7.75],[113,8.25],[122.5,8.5],[129.5,9],[136.5,9],[140.5,9.5],[144,9.5],[150,10]]},
+ {k:'hoa',n:'Hóa học',p:[[0,0],[57,4.75],[66,5.5],[73,6.1],[80,6.6],[86,7],[92.5,7.35],[99,7.75],[107,8],[117,8.5],[125,8.75],[132,9.25],[136.5,9.25],[140,9.5],[150,10]]},
+ {k:'sinh',n:'Sinh học',p:[[0,0],[62,4.75],[71,5.35],[78,5.75],[84,6.1],[90.25,6.5],[96,6.85],[102,7.25],[109,7.75],[118.5,8.25],[125,8.75],[131,9.25],[135,9.5],[138,9.75],[150,10]]}
+];
+const SAMPLE={toan:'115',hoa:'104',sinh:'112,5'};
+const KEY='vsat-b00-2026';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const f2=n=>n.toFixed(2).replace('.',',');
+const ft=n=>String(Math.round(n*100)/100).replace('.',',');
+const band=(s,x)=>{for(let i=0;i<s.p.length-1;i++)if(x<=s.p[i+1][0])return i;return s.p.length-2};
+const raw=(s,x)=>{const i=band(s,x),[a,c]=s.p[i],[b,d]=s.p[i+1];return c+(x-a)/(b-a)*(d-c)};
+const conv=(s,x)=>Math.round(raw(s,x)*100+1e-6)/100;
+const rk=i=>i===0?'ngoài top 90%':i===13?'top 0,5%':`top ${L[i+1].replace('%','')}–${L[i]}`;
+const parse=v=>{v=v.trim().replace(',','.');if(v==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=150?n:NaN};
+
+const st={},el={};
+for(const s of S){st[s.k]={t:null,c:null,src:'txt',err:false};el[s.k]={x:$('#x-'+s.k),r:$('#r-'+s.k),y:$('#y-'+s.k),b:$('#b-'+s.k),t:$('#t-'+s.k),row:$('#row-'+s.k)}}
+let act='toan',sample=false,G=null,raf=0,last=0;
+const bc={on:false,a:0,b:0,c:0,d:0};
+const svg=$('#chart');
+
+const sx=x=>G.l+x/150*(G.w-G.l-G.r);
+const sy=y=>G.t+(1-y/10)*(G.h-G.t-G.b);
+
+function draw(){
+  const r=svg.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);
+  if(!w||!h)return;
+  G={w,h,l:36,r:14,t:12,b:28};
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  let g='';
+  for(let x=0;x<=150;x+=5){const X=sx(x);g+=`<line x1="${X}" x2="${X}" y1="${G.t}" y2="${h-G.b}" class="${x%25?'mi':'ma'}"/>`}
+  for(let y=0;y<=10;y+=.5){const Y=sy(y);g+=`<line x1="${G.l}" x2="${w-G.r}" y1="${Y}" y2="${Y}" class="${y%2?'mi':'ma'}"/>`}
+  const step=w<440?50:25;
+  for(let x=0;x<=150;x+=step)g+=`<text x="${sx(x)}" y="${h-8}" text-anchor="middle">${x}</text>`;
+  for(let y=0;y<=10;y+=2)g+=`<text x="${G.l-8}" y="${sy(y)+4}" text-anchor="end">${y}</text>`;
+  g+=`<text x="${w-G.r-4}" y="${h-G.b-8}" text-anchor="end">Điểm V-SAT</text><text x="${G.l+8}" y="${G.t+16}">Điểm THPT</text>`;
+  g+=`<rect id="bv" class="bv"/><rect id="bh" class="bv"/><g id="cvs">`;
+  g+=S.map(s=>`<polyline id="c-${s.k}" class="cv" style="--c:var(--${s.k})" points="${s.p.map(([x,y])=>sx(x).toFixed(1)+','+sy(y).toFixed(1)).join(' ')}"/>`).join('');
+  g+=`</g><path id="ch" class="ch"/>`;
+  g+=S.map(s=>`<g id="d-${s.k}" class="dot" style="--c:var(--${s.k})" visibility="hidden"><circle class="halo" r="13"/><circle r="6"/></g>`).join('');
+  g+=`<g id="ro" visibility="hidden"><rect rx="6" height="26"/><text></text></g>`;
+  svg.innerHTML=g;
+  mark();paint();
+}
+
+function mark(){
+  document.documentElement.style.setProperty('--bc',`var(--${act})`);
+  for(const s of S){
+    const on=s.k===act;
+    el[s.k].row.classList.toggle('on',on);
+    const c=document.getElementById('c-'+s.k),d=document.getElementById('d-'+s.k);
+    if(c){c.classList.toggle('on',on);if(on)c.parentNode.appendChild(c)}
+    if(d){d.classList.toggle('on',on);if(on)svg.insertBefore(d,document.getElementById('ro'))}
+  }
+  for(const b of document.querySelectorAll('.chip'))b.setAttribute('aria-pressed',b.dataset.k===act);
+}
+
+function setAct(k){if(k===act)return;act=k;mark();info();kick()}
+
+function paint(){
+  let sum=0,n=0;
+  for(const s of S){
+    const o=st[s.k],u=el[s.k],dot=G&&document.getElementById('d-'+s.k);
+    if(o.src==='txt'&&o.c!=null)u.r.value=o.c;
+    u.r.style.setProperty('--p',(u.r.value/150*100)+'%');
+    if(o.c==null){u.y.textContent='—';u.t.style.height='0';if(dot)dot.setAttribute('visibility','hidden');continue}
+    const y=o.c===o.t?conv(s,o.t):Math.round(raw(s,o.c)*100)/100;
+    u.y.textContent=f2(y);u.t.style.height=(y*10)+'%';
+    sum+=y;n++;
+    if(dot){dot.setAttribute('visibility','visible');dot.setAttribute('transform',`translate(${sx(o.c).toFixed(1)},${sy(raw(s,o.c)).toFixed(1)})`)}
+  }
+  $('#sum').textContent=n===3?f2(sum):'—';
+  if(!G)return;
+  const bv=document.getElementById('bv'),bh=document.getElementById('bh');
+  if(bc.on){
+    bv.setAttribute('x',sx(bc.a));bv.setAttribute('width',Math.max(1,sx(bc.b)-sx(bc.a)));bv.setAttribute('y',G.t);bv.setAttribute('height',G.h-G.t-G.b);
+    bh.setAttribute('x',G.l);bh.setAttribute('width',G.w-G.l-G.r);bh.setAttribute('y',sy(bc.d));bh.setAttribute('height',Math.max(2,sy(bc.c)-sy(bc.d)));
+    bv.style.display=bh.style.display='';
+  }else bv.style.display=bh.style.display='none';
+  const o=st[act],s=S.find(z=>z.k===act),ch=document.getElementById('ch'),ro=document.getElementById('ro');
+  if(o.c==null){ch.setAttribute('d','');ro.setAttribute('visibility','hidden');return}
+  const y=raw(s,o.c),px=sx(o.c),py=sy(y);
+  ch.setAttribute('d',`M${px} ${py}V${G.h-G.b}M${px} ${py}H${G.l}`);
+  const tx=ro.querySelector('text'),rc=ro.querySelector('rect');
+  tx.textContent=`${ft(o.c)} → ${f2(o.c===o.t?conv(s,o.t):Math.round(y*100)/100)}`;
+  const tw=tx.getComputedTextLength()+18;
+  let rx=px-16-tw,ry=py-38;
+  if(rx<G.l+4)rx=px+16;
+  if(ry<G.t)ry=py+14;
+  rc.setAttribute('x',rx);rc.setAttribute('y',ry);rc.setAttribute('width',tw);
+  tx.setAttribute('x',rx+9);tx.setAttribute('y',ry+18);
+  ro.setAttribute('visibility','visible');
+}
+
+function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+function tick(now){
+  const dt=last?Math.min(64,now-last):16;last=now;
+  const kf=RM?1:1-Math.exp(-dt/120);
+  let moving=false;
+  for(const s of S){
+    const o=st[s.k];
+    if(o.t==null){o.c=null;continue}
+    if(o.c==null)o.c=0;
+    const d=o.t-o.c;
+    if(Math.abs(d)<0.01)o.c=o.t;else{o.c+=d*kf;moving=true}
+  }
+  const o=st[act],s=S.find(z=>z.k===act);
+  if(o.t==null)bc.on=false;
+  else{
+    const i=band(s,o.t),tg={a:s.p[i][0],b:s.p[i+1][0],c:s.p[i][1],d:s.p[i+1][1]};
+    if(!bc.on){Object.assign(bc,tg);bc.on=true}
+    for(const q of 'abcd'){const d=tg[q]-bc[q];if(Math.abs(d)<0.005)bc[q]=tg[q];else{bc[q]+=d*kf;moving=true}}
+  }
+  paint();
+  if(moving)raf=requestAnimationFrame(tick);else{raf=0;last=0}
+}
+
+function info(){
+  for(const s of S){
+    const o=st[s.k],b=el[s.k].b;
+    b.classList.toggle('err',o.err);
+    b.textContent=o.err?'Nhập từ 0 đến 150':o.t==null?'Chưa nhập':o.t===150?'điểm tối đa':rk(band(s,o.t));
+  }
+  const all=S.every(s=>st[s.k].t!=null);
+  $('#tl').textContent=all?'Chưa cộng điểm ưu tiên khu vực, đối tượng.':'Cần đủ điểm 3 môn để tính tổng.';
+  const s=S.find(z=>z.k===act),o=st[act],fx=$('#fx');
+  if(o.t==null)fx.textContent=`Nhập điểm V-SAT môn ${s.n} để xem cách tính.`;
+  else{
+    const i=band(s,o.t),[a,c]=s.p[i],[b,d]=s.p[i+1],y=conv(s,o.t);
+    fx.innerHTML=c===d
+      ?`${s.n}: ${ft(a)} &lt; <b>${ft(o.t)}</b> ≤ ${ft(b)}, cả khoảng này quy về cùng một điểm, nên y = <b>${f2(y)}</b>.`
+      :`${s.n}: ${ft(a)} &lt; <b>${ft(o.t)}</b> ≤ ${ft(b)}, nên y = ${ft(c)} + (${ft(o.t)} − ${ft(a)}) ÷ (${ft(b)} − ${ft(a)}) × (${ft(d)} − ${ft(c)}) = <b>${f2(y)}</b>`;
+  }
+  $('#tt').textContent=`Bảng 2026 môn ${s.n}`;
+  const cur=o.t==null?-1:band(s,o.t);
+  let rows=`<tr><td>Tối đa</td><td>150</td><td>10</td></tr>`;
+  for(let i=s.p.length-2;i>=0;i--){
+    const [a,c]=s.p[i],[b,d]=s.p[i+1];
+    rows+=`<tr${i===cur?' class="on"':''}><td>${L[i]}</td><td>${ft(a)} &lt; x ≤ ${ft(b)}</td><td>${c===d?'y = '+f2(c):f2(c)+' &lt; y ≤ '+f2(d)}</td></tr>`;
+  }
+  $('#tb').innerHTML=rows;
+  $('#msg').textContent=sample?'Đang hiện điểm mẫu. Nhập điểm của bạn để thay.':'';
+  clearTimeout(info.t);
+  info.t=setTimeout(()=>{$('#live').textContent=S.map(z=>st[z.k].t==null?'':`${z.n} ${f2(conv(z,st[z.k].t))}`).filter(Boolean).join(', ')+(all?`. Tổng B00 ${f2(S.reduce((m,z)=>m+conv(z,st[z.k].t),0))}`:'')},700);
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:Object.fromEntries(S.map(s=>[s.k,el[s.k].x.value])),sample,act}))}catch(e){}}
+
+function fromText(k){
+  const o=st[k],u=el[k],v=parse(u.x.value);
+  o.src='txt';
+  if(Number.isNaN(v)){u.x.setAttribute('aria-invalid','true');o.err=true;o.t=null}
+  else{u.x.removeAttribute('aria-invalid');o.err=false;o.t=v}
+}
+function fromRange(k){
+  const o=st[k],u=el[k],v=+u.r.value;
+  u.x.value=ft(v);u.x.removeAttribute('aria-invalid');
+  Object.assign(o,{t:v,src:'rng',err:false});
+}
+function changed(k){sample=false;if(act!==k){act=k;mark()}info();save();kick()}
+
+function fill(v,isSample){
+  for(const s of S){el[s.k].x.value=v[s.k]||'';fromText(s.k)}
+  sample=isSample;info();save();kick();
+}
+
+for(const s of S){
+  const u=el[s.k];
+  u.x.addEventListener('input',()=>{fromText(s.k);changed(s.k)});
+  u.r.addEventListener('input',()=>{fromRange(s.k);changed(s.k)});
+  u.row.addEventListener('focusin',()=>setAct(s.k));
+  u.row.addEventListener('pointerdown',()=>setAct(s.k));
+}
+for(const b of document.querySelectorAll('.chip'))b.addEventListener('click',()=>setAct(b.dataset.k));
+$('#demo').addEventListener('click',()=>fill(SAMPLE,true));
+$('#clear').addEventListener('click',()=>{fill({},false);for(const s of S)el[s.k].r.value=0;paint();$('#msg').textContent='Đã xóa điểm.';el.toan.x.focus()});
+$('#copy').addEventListener('click',async()=>{
+  const all=S.every(s=>st[s.k].t!=null);
+  const txt=['Quy đổi V-SAT sang điểm THPT (bảng 2026), tổ hợp B00',
+    ...S.map(s=>`${s.n}: ${st[s.k].t==null?'chưa nhập':ft(st[s.k].t)+' → '+f2(conv(s,st[s.k].t))}`),
+    all?`Tổng B00: ${f2(S.reduce((m,s)=>m+conv(s,st[s.k].t),0))}/30`:'Tổng B00: cần đủ 3 môn'].join('\n');
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
+  }
+  $('#msg').textContent=ok?'Đã sao chép kết quả.':'Trình xem chặn sao chép. Hãy chọn và chép thủ công.';
+});
+
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(saved&&saved.v&&typeof saved.v==='object'){
+  for(const s of S){el[s.k].x.value=typeof saved.v[s.k]==='string'?saved.v[s.k]:'';fromText(s.k)}
+  sample=!!saved.sample;
+  if(S.some(s=>s.k===saved.act))act=saved.act;
+}else{for(const s of S){el[s.k].x.value=SAMPLE[s.k];fromText(s.k)}sample=true}
+
+info();
+const ro=new ResizeObserver(draw);ro.observe(svg);
+setTimeout(kick,RM?0:550);
+}
+</script>
+</body>
+</html>
