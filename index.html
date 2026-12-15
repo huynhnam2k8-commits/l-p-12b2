@@ -332,7 +332,7 @@ footer p{margin:0 0 8px;max-width:90ch}
 </main>
 <footer>
   <p>Tranh: Rembrandt, Buổi học giải phẫu của bác sĩ Tulp (1632); Vincent van Gogh, Bác sĩ Paul Gachet (1890); Luke Fildes, Người bác sĩ (1891); Andreas Vesalius, De humani corporis fabrica (1543), ảnh của Wellcome Collection, CC BY 4.0; Leonardo da Vinci, Người Vitruvius (khoảng 1490). Các tranh còn lại thuộc phạm vi công cộng, lấy từ Wikimedia Commons.</p>
-  <p>Nhạc: Dream a Little Dream of Me, The Mamas &amp; The Papas, phát trực tiếp từ YouTube.</p>
+  <p>Nhạc: A Little Dream of Me, Công Dương ft. Thảo Tâm, OST phim Cảm Ơn Người Đã Thức Cùng Tôi (30 Pictures), phát trực tiếp từ kênh YouTube chính thức.</p>
   <p>Ứng dụng không chính thức, làm tặng lớp 12B2 (2K9).</p>
 </footer>
 
@@ -363,7 +363,7 @@ footer p{margin:0 0 8px;max-width:90ch}
 </style>
 <div class="mus" id="music" hidden>
   <div class="yt"><div id="ytp"></div></div>
-  <div class="meta"><b>Dream a Little Dream of Me</b><span>The Mamas &amp; The Papas</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="meta"><b>A Little Dream of Me</b><span>Công Dương ft. Thảo Tâm</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <button class="mb" id="mbtn" type="button" aria-label="Bật nhạc"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="mico" d="M4 2l12 7-12 7z"/></svg></button>
 </div>
 
@@ -741,7 +741,7 @@ io.observe($('.box'));
 <script>
 {
 /* background music: official upload embedded from YouTube, visible mini player */
-const ID='v8I5vDewcZo',box=document.getElementById('music'),btn=document.getElementById('mbtn'),ico=document.getElementById('mico'),root=document.documentElement;
+const ID='6Lrb6Yf21m8',box=document.getElementById('music'),btn=document.getElementById('mbtn'),ico=document.getElementById('mico'),root=document.documentElement;
 const PLAY='M4 2l12 7-12 7z',PAUSE='M4 2h4v14H4zM10 2h4v14h-4z',EVTS=['pointerdown','keydown','touchend'];
 let P=null,ready=false,want=true,playing=false,fadeT=0,pending=false;
 try{if(localStorage.getItem('gui12b2-nhac')==='tat')want=false}catch(e){}
@@ -755,8 +755,8 @@ btn.addEventListener('click',()=>{
   if(playing){P.pauseVideo();want=false;try{localStorage.setItem('gui12b2-nhac','tat')}catch(e){}}
   else{want=true;try{localStorage.setItem('gui12b2-nhac','bat')}catch(e){}P.unMute();P.playVideo();fade()}
 });
-// official uploads (The Mamas & The Papas - Topic, then Cass Elliot - Topic); try the next if one refuses embedded playback
-const IDS=[ID,'bn9NQA0J7ro','zz4Et_XUMiI'];let idx=0,armed=false;
+// official upload on the 30 Pictures channel (OST Cảm Ơn Người Đã Thức Cùng Tôi)
+const IDS=[ID];let idx=0,armed=false;
 function make(){
   const id=IDS[idx];
   if(!document.getElementById('ytp')){const d=document.createElement('div');d.id='ytp';box.querySelector('.yt').append(d)}
