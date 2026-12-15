@@ -12,4 +12,6 @@ Trang kể chuyện bằng cuộn: mỗi đoạn thư là một cảnh trên n�
 ## Tranh
 Rembrandt, Buổi học giải phẫu của bác sĩ Tulp (1632); Vincent van Gogh, Bác sĩ Paul Gachet (1890); Luke Fildes, Người bác sĩ (1891); Leonardo da Vinci, Người Vitruvius (khoảng 1490): phạm vi công cộng. Andreas Vesalius, De humani corporis fabrica (1543): ảnh của Wellcome Collection, CC BY 4.0. Tất cả lấy từ Wikimedia Commons.
 
+Nhạc nền: Dream a Little Dream of Me (The Mamas & The Papas), nhúng bản chính thức từ YouTube.
+
 Ứng dụng không chính thức.
