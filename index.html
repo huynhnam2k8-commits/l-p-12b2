@@ -788,11 +788,11 @@ function noMusic(){dbg('noMusic');failed=true;hide();const h=document.querySelec
 function rise(){clearInterval(fadeT);let v=35;try{P.setVolume(v)}catch(e){}
   fadeT=setInterval(()=>{v+=8;try{P.setVolume(Math.min(v,75))}catch(e){clearInterval(fadeT)}if(v>=75)clearInterval(fadeT)},60)}
 function audible(){try{return playing&&!P.isMuted()}catch(e){return false}}
-function tryAuto(){autoTry=true;dbg('try autoplay with sound');
+function tryAuto(){autoTry=true;dbg('try autoplay with sound');show();
   try{P.unMute();P.setVolume(75);P.playVideo()}catch(e){}
-  setTimeout(()=>{if(!autoTry)return;autoTry=false;dbg('autoplay blocked: waiting for a click or tap');try{P.pauseVideo();P.seekTo(0,true)}catch(e){}},2500)}
+  setTimeout(()=>{if(!autoTry)return;autoTry=false;dbg('autoplay blocked: waiting for a click or tap');try{P.pauseVideo();P.seekTo(0,true)}catch(e){}if(!live)hide()},2500)}
 function start(){live=true;dbg('start: ready='+ready+' playing='+playing);if(failed)return;if(!ready){pending=true;return}
-  try{if(audible())return;autoTry=false;
+  try{if(audible())return;autoTry=false;show();
     if(!playing&&P.getCurrentTime()>1)P.seekTo(0,true);
     P.unMute();rise();P.playVideo();
   }catch(e){}
@@ -814,13 +814,13 @@ window.onYouTubeIframeAPIReady=()=>{dbg('YT API loaded');if(/[?&]nomusic/.test(l
           if(st===S.PLAYING){let m=true;try{m=P.isMuted()}catch(x){}
             autoTry=false;
             if(!m){live=true;dbg('autoplay with sound: OK');ui(true);untap();show()}
-            else{dbg('autoplay only muted: waiting for a click or tap');try{P.pauseVideo();P.seekTo(0,true)}catch(x){}}}
+            else{dbg('autoplay only muted: waiting for a click or tap');try{P.pauseVideo();P.seekTo(0,true)}catch(x){}if(!live)hide()}}
           return}
         ui(live&&(st===S.PLAYING||st===S.BUFFERING));
         if(st===S.PLAYING&&live){try{if(P.isMuted()){P.unMute();rise()}}catch(x){}untap();show()}
       },
-      onError:e=>{dbg('ERROR code '+e.data);ui(false);untap();hide();clearInterval(fadeT);clearTimeout(checkT);autoTry=false;
-        if(++idx<IDS.length)setTimeout(()=>{try{if(live&&want){P.loadVideoById(IDS[idx]);clearTimeout(checkT);checkT=setTimeout(()=>{if(!audible())tapMode()},2500)}else{P.cueVideoById(IDS[idx]);setTimeout(tryAuto,600)}}catch(x){}},1200);
+      onError:e=>{dbg('ERROR code '+e.data);ui(false);untap();clearInterval(fadeT);clearTimeout(checkT);autoTry=false;
+        if(++idx<IDS.length)setTimeout(()=>{try{if(live&&want){show();P.loadVideoById(IDS[idx]);clearTimeout(checkT);checkT=setTimeout(()=>{if(!audible())tapMode()},2500)}else{hide();P.cueVideoById(IDS[idx]);setTimeout(tryAuto,600)}}catch(x){}},1200);
         else noMusic()}
     }});
 };
