@@ -775,8 +775,8 @@ const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navig
 const ART=sub.textContent;
 const PLAY='M4 2l12 7-12 7z',PAUSE='M4 2h4v14H4zM10 2h4v14h-4z',EVTS=['pointerdown','keydown','touchend'];
 let P=null,ready=false,want=true,playing=false,fadeT=0,checkT=0,pending=false,idx=0,armed=false,priming=false,opened=false,failed=false;
-try{if(localStorage.getItem('gui12b2-nhac')==='tat')want=false}catch(e){}
-const store=v=>{try{localStorage.setItem('gui12b2-nhac',v)}catch(e){}};
+try{localStorage.removeItem('gui12b2-nhac')}catch(e){}// older versions remembered "music off"; every visit now starts with music
+const store=()=>{};
 if(inApp){const a=document.getElementById('iab');const path=location.host+location.pathname;
   a.href=isAndroid?`intent://${path}#Intent;scheme=https;end`:isIOS?`x-safari-https://${path}`:location.href;a.hidden=false}
 function ui(on){playing=on;box.classList.toggle('on',on);ico.setAttribute('d',on?PAUSE:PLAY);btn.setAttribute('aria-label',on?'Tạm dừng nhạc':'Bật nhạc')}
@@ -800,7 +800,7 @@ function start(){opened=true;dbg('start: ready='+ready+' failed='+failed+' playi
   clearTimeout(checkT);checkT=setTimeout(()=>{let m='?';try{m=P.isMuted()}catch(e){}dbg('check 1.6s: playing='+playing+' muted='+m);if(!audible())tapMode()},1600);
 }
 function onGesture(e){if(!opened||box.contains(e.target)||!want||failed)return;if(!audible())start()}
-window.gui12b2Music=()=>{if(want)start();else opened=true};
+window.gui12b2Music=()=>{dbg('open letter -> music');want=true;start()};
 btn.addEventListener('click',()=>{
   if(!ready)return;
   try{if(audible()){P.pauseVideo();want=false;store('tat')}else{want=true;store('bat');start()}}catch(e){}
