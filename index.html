@@ -115,6 +115,8 @@ html.gate,html.gate body{overflow:hidden;overscroll-behavior:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 20px rgba(255,255,255,0)}}
 @keyframes nudge{30%{transform:scale(1.12)}60%{transform:scale(.96)}}
 .hint span{white-space:nowrap}
+.iab{max-width:300px;text-align:center;color:#fff;font-size:13.5px;line-height:1.4;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;padding:6px 0}
+.iab[hidden]{display:none}
 .hint i{width:1px;height:42px;background:linear-gradient(#fff,transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{opacity:0}}
 .sub{position:absolute;left:max(4vw,16px);bottom:max(7vh,36px);margin:0;max-width:34ch;font-size:clamp(16px,1.6vw,19px);color:#e3e7ef;opacity:var(--w,0);transform:translateY(calc((1 - var(--w,0))*16px))}
@@ -124,7 +126,7 @@ html.gate,html.gate body{overflow:hidden;overscroll-behavior:none}
 <section id="mo-dau" class="ch hero" data-s="0">
   <div class="pin">
     <p class="greet">Thân gửi tập thể lớp 12B2 (2k9) của thầy Hồ Viết Thống,</p>
-    <div class="hint"><button class="open" id="open" type="button">Mở thư</button><span>Chạm để mở thư và nghe nhạc</span><i aria-hidden="true"></i></div>
+    <div class="hint"><button class="open" id="open" type="button">Mở thư</button><span>Chạm để mở thư và nghe nhạc</span><a class="iab" id="iab" href="#" hidden>Đang mở trong Zalo hay Messenger? Mở bằng trình duyệt để có nhạc</a><i aria-hidden="true"></i></div>
     <h1 class="word" data-w="12B2">12B2</h1>
     <p class="sub">Một lá thư của anh Quốc Nam, kèm công cụ quy đổi điểm V-SAT khối B.</p>
   </div>
@@ -354,6 +356,11 @@ footer p{margin:0 0 8px;max-width:90ch}
 .eq i{width:3px;height:30%;background:var(--sinh);border-radius:1px}
 .mus.on .eq i{animation:eq .9s ease-in-out infinite}.mus.on .eq i:nth-child(2){animation-delay:.2s}.mus.on .eq i:nth-child(3){animation-delay:.45s}
 @keyframes eq{50%{height:100%}}
+.mus.tap{border-color:rgba(255,255,255,.7)}
+.mus.tap .yt{box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:tapring 1.6s ease-out infinite}
+.mus.tap .mb,.mus.tap .eq{display:none}
+.mus.tap #msub{color:#fff;font-weight:600}
+@keyframes tapring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
 .mb{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#fff;color:#0b0f1a;display:grid;place-items:center;cursor:pointer}
 .mb svg{width:18px;height:18px;fill:currentColor}
 @media(max-width:760px){
@@ -369,7 +376,7 @@ footer p{margin:0 0 8px;max-width:90ch}
 </style>
 <div class="mus" id="music" hidden>
   <div class="yt"><div id="ytp"></div></div>
-  <div class="meta"><b>A Little Dream of Me</b><span>Công Dương ft. Thảo Tâm</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="meta"><b>A Little Dream of Me</b><span id="msub">Công Dương ft. Thảo Tâm</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
   <button class="mb" id="mbtn" type="button" aria-label="Bật nhạc"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="mico" d="M4 2l12 7-12 7z"/></svg></button>
 </div>
 
@@ -396,7 +403,7 @@ const root=document.documentElement;let gated=true;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 root.classList.add('gate');scrollTo(0,0);
 function unlock(){if(!gated)return;gated=false;root.classList.remove('gate');window.gui12b2Music&&window.gui12b2Music();measure();kick()}
-addEventListener('click',()=>{if(gated)unlock()},true);
+addEventListener('click',e=>{if(gated&&!(e.target.closest&&e.target.closest('#iab')))unlock()},true);
 addEventListener('keydown',e=>{if(gated&&!e.metaKey&&!e.ctrlKey&&!e.altKey)unlock()},true);
 ['wheel','touchmove'].forEach(t=>addEventListener(t,()=>{if(gated){openBtn.classList.remove('nudge');void openBtn.offsetWidth;openBtn.classList.add('nudge')}},{passive:true}));
 openBtn.addEventListener('click',()=>{unlock();scrollTo({top:hero.offsetTop+(hero.offsetHeight-innerHeight)*.72,behavior:RM?'auto':'smooth'})});
@@ -753,38 +760,51 @@ io.observe($('.box'));
 
 <script>
 {
-/* background music: official uploads embedded from YouTube in a small visible player.
-   The video is buffered silently on load and starts from the top, at once, when the letter is opened. */
-const ID='6Lrb6Yf21m8',box=document.getElementById('music'),btn=document.getElementById('mbtn'),ico=document.getElementById('mico'),root=document.documentElement;
-// 30 Pictures channel, OST Cảm Ơn Người Đã Thức Cùng Tôi: the song, one retry, then the official karaoke (instrumental) cut
-const IDS=[ID,ID,'1Q_7fplNQt4'];
+/* background music: official uploads embedded from YouTube in a small player that shows only while music plays.
+   Buffered silently on load; starts from the top when the letter is opened. Where the browser refuses to start
+   sound from outside the video (Safari), the player appears and asks for one tap on the video itself.
+   Chat apps' built-in browsers often block YouTube embeds, so there the page offers to reopen in a real browser. */
+const ID='6Lrb6Yf21m8',box=document.getElementById('music'),btn=document.getElementById('mbtn'),ico=document.getElementById('mico'),sub=document.getElementById('msub'),root=document.documentElement;
+const IDS=[ID,ID,'1Q_7fplNQt4'];// 30 Pictures: the song, one retry, then the official karaoke cut
+const UA=navigator.userAgent;
+const inApp=/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|musical_ly|TikTok|BytedanceWebview/i.test(UA);
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/.test(UA);
+const ART=sub.textContent;
 const PLAY='M4 2l12 7-12 7z',PAUSE='M4 2h4v14H4zM10 2h4v14h-4z',EVTS=['pointerdown','keydown','touchend'];
-let P=null,ready=false,want=true,playing=false,fadeT=0,pending=false,idx=0,armed=false,priming=false,opened=false;
+let P=null,ready=false,want=true,playing=false,fadeT=0,checkT=0,pending=false,idx=0,armed=false,priming=false,opened=false,failed=false;
 try{if(localStorage.getItem('gui12b2-nhac')==='tat')want=false}catch(e){}
 const store=v=>{try{localStorage.setItem('gui12b2-nhac',v)}catch(e){}};
+if(inApp){const a=document.getElementById('iab');const path=location.host+location.pathname;
+  a.href=isAndroid?`intent://${path}#Intent;scheme=https;end`:isIOS?`x-safari-https://${path}`:location.href;a.hidden=false}
 function ui(on){playing=on;box.classList.toggle('on',on);ico.setAttribute('d',on?PAUSE:PLAY);btn.setAttribute('aria-label',on?'Tạm dừng nhạc':'Bật nhạc')}
 function show(){box.hidden=false;root.classList.add('has-music')}
-function noMusic(){box.hidden=true;root.classList.remove('has-music');const h=document.querySelector('.hint span');if(h)h.textContent='Chạm để mở thư'}
+function hide(){box.hidden=true;root.classList.remove('has-music')}
+function untap(){box.classList.remove('tap');sub.textContent=ART}
+function tapMode(){if(failed||inApp)return hide();box.classList.add('tap');sub.textContent='Chạm vào video để bật nhạc';show()}
+function noMusic(){failed=true;hide();const h=document.querySelector('.hint span');if(h)h.textContent='Chạm để mở thư'}
 function rise(){clearInterval(fadeT);let v=35;try{P.setVolume(v)}catch(e){}
   fadeT=setInterval(()=>{v+=8;try{P.setVolume(Math.min(v,75))}catch(e){clearInterval(fadeT)}if(v>=75)clearInterval(fadeT)},60)}
 function prime(){priming=true;try{P.mute();P.playVideo()}catch(e){}
   setTimeout(()=>{if(priming){priming=false;try{P.pauseVideo();P.seekTo(0,true)}catch(e){}}},5000)}
-function start(){opened=true;if(!ready){pending=true;return}
+function audible(){try{return playing&&!P.isMuted()}catch(e){return false}}
+function start(){opened=true;if(failed)return;if(!ready){pending=true;return}
   try{
     const wasPriming=priming;priming=false;
-    if(playing&&!wasPriming&&!P.isMuted())return;
-    if(wasPriming||P.getCurrentTime()>1&&!playing)P.seekTo(0,true);
-    P.unMute();rise();P.playVideo();show();
-  }catch(e){}}
-function onGesture(e){if(!opened||box.contains(e.target)||!want)return;if(!playing||P&&P.isMuted&&P.isMuted())start()}
+    if(audible())return;
+    if(wasPriming||(!playing&&P.getCurrentTime()>1))P.seekTo(0,true);
+    P.unMute();rise();P.playVideo();
+  }catch(e){}
+  clearTimeout(checkT);checkT=setTimeout(()=>{if(!audible())tapMode()},1600);
+}
+function onGesture(e){if(!opened||box.contains(e.target)||!want||failed)return;if(!audible())start()}
 window.gui12b2Music=()=>{if(want)start();else opened=true};
 btn.addEventListener('click',()=>{
   if(!ready)return;
-  try{if(playing&&!priming){P.pauseVideo();want=false;store('tat')}else{want=true;store('bat');start()}}catch(e){}
+  try{if(audible()){P.pauseVideo();want=false;store('tat')}else{want=true;store('bat');start()}}catch(e){}
 });
 window.onYouTubeIframeAPIReady=()=>{
   P=new YT.Player('ytp',{videoId:IDS[0],width:160,height:90,
-    playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,disablekb:1,iv_load_policy:3},
+    playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,disablekb:1,iv_load_policy:3,origin:location.origin},
     events:{
       onReady:()=>{ready=true;
         if(!armed){armed=true;EVTS.forEach(t=>addEventListener(t,onGesture,true))}
@@ -792,10 +812,15 @@ window.onYouTubeIframeAPIReady=()=>{
       onStateChange:e=>{const st=e.data;
         if(priming){if(st===YT.PlayerState.PLAYING){priming=false;try{P.pauseVideo();P.seekTo(0,true)}catch(x){}}return}
         if(st===YT.PlayerState.ENDED){try{P.seekTo(0);P.playVideo()}catch(x){}return}
-        if(st===YT.PlayerState.PLAYING&&opened)show();
-        ui(opened&&(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING))},
-      onError:()=>{ui(false);clearInterval(fadeT);priming=false;
-        if(++idx<IDS.length)setTimeout(()=>{try{opened&&want?P.loadVideoById(IDS[idx]):P.cueVideoById(IDS[idx])}catch(x){}},1200);else noMusic()}
+        const on=opened&&(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING);
+        ui(on);
+        if(st===YT.PlayerState.PLAYING&&opened){
+          try{if(P.isMuted()){P.unMute();rise()}}catch(x){}
+          want=true;untap();show()}
+      },
+      onError:()=>{ui(false);untap();hide();clearInterval(fadeT);clearTimeout(checkT);priming=false;
+        if(++idx<IDS.length)setTimeout(()=>{try{opened&&want?(P.loadVideoById(IDS[idx]),clearTimeout(checkT),checkT=setTimeout(()=>{if(!audible())tapMode()},2500)):P.cueVideoById(IDS[idx])}catch(x){}},1200);
+        else noMusic()}
     }});
 };
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;s.onerror=noMusic;document.body.append(s);
