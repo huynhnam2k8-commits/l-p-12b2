@@ -159,7 +159,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
       <div class="acts">
         <button class="btn pri" id="copy" type="button">Sao chép kết quả</button>
-        <button class="btn" id="demo" type="button">Điền điểm mẫu</button>
+        <button class="btn" id="demo" type="button">Xem điểm anh Quốc Nam (2K8)</button>
         <button class="btn" id="clear" type="button">Xóa điểm</button>
       </div>
       <p class="msg" id="msg" aria-live="polite"></p>
@@ -249,7 +249,7 @@ const S=[
  {k:'hoa',n:'Hóa học',p:[[0,0],[57,4.75],[66,5.5],[73,6.1],[80,6.6],[86,7],[92.5,7.35],[99,7.75],[107,8],[117,8.5],[125,8.75],[132,9.25],[136.5,9.25],[140,9.5],[150,10]]},
  {k:'sinh',n:'Sinh học',p:[[0,0],[62,4.75],[71,5.35],[78,5.75],[84,6.1],[90.25,6.5],[96,6.85],[102,7.25],[109,7.75],[118.5,8.25],[125,8.75],[131,9.25],[135,9.5],[138,9.75],[150,10]]}
 ];
-const SAMPLE={toan:'115',hoa:'104',sinh:'112,5'};
+const SAMPLE={toan:'147',hoa:'115',sinh:'132,5'};
 const KEY='vsat-b00-2026';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
@@ -387,7 +387,7 @@ function info(){
     rows+=`<tr${i===cur?' class="on"':''}><td>${L[i]}</td><td>${ft(a)} &lt; x ≤ ${ft(b)}</td><td>${c===d?'y = '+f2(c):f2(c)+' &lt; y ≤ '+f2(d)}</td></tr>`;
   }
   $('#tb').innerHTML=rows;
-  $('#msg').textContent=sample?'Đang hiện điểm mẫu. Nhập điểm của bạn để thay.':'';
+  $('#msg').textContent=sample?'Đang hiện điểm V-SAT của anh Quốc Nam (2K8). Nhập điểm của em để thay.':'';
   clearTimeout(info.t);
   info.t=setTimeout(()=>{$('#live').textContent=S.map(z=>st[z.k].t==null?'':`${z.n} ${f2(conv(z,st[z.k].t))}`).filter(Boolean).join(', ')+(all?`. Tổng B00 ${f2(S.reduce((m,z)=>m+conv(z,st[z.k].t),0))}`:'')},700);
 }
@@ -436,7 +436,7 @@ $('#copy').addEventListener('click',async()=>{
 
 let saved=null;
 try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-if(saved&&saved.v&&typeof saved.v==='object'){
+if(saved&&!saved.sample&&saved.v&&typeof saved.v==='object'){
   for(const s of S){el[s.k].x.value=typeof saved.v[s.k]==='string'?saved.v[s.k]:'';fromText(s.k)}
   sample=!!saved.sample;
   if(S.some(s=>s.k===saved.act))act=saved.act;
