@@ -3,160 +3,265 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quy đổi V-SAT khối B</title>
-<meta name="claude:search" content="Công cụ quy đổi điểm thi V-SAT sang điểm thi tốt nghiệp THPT cho tổ hợp B00 (Toán, Hóa học, Sinh học) theo bảng bách phân vị năm 2026. Nhập hoặc kéo điểm ba môn để xem điểm quy đổi từng môn, nhóm thứ hạng và tổng điểm thang 30. Giao diện xanh dương và chữ thập đỏ kiểu trường y, có đường quy đổi vẽ trên lưới giấy điện tim. Còn gọi là máy tính quy đổi điểm V-SAT, V-SAT converter.">
+<title>Gửi 12B2</title>
+<meta name="claude:search" content="Trang kể chuyện bằng cuộn: một lá thư gửi một lớp 12 chia thành từng cảnh trên nền tranh y khoa cổ điển, chuyển cảnh bằng hiệu ứng tranh vỡ thành bụi sao. Có công cụ quy đổi điểm V-SAT sang điểm thi THPT tổ hợp B00 (Toán, Hóa, Sinh) theo bảng bách phân vị 2026. Phong cách tranh Phục Hưng ghép đồ vật hiện đại, chữ trắng cỡ lớn trên nền tối; còn gọi là scrollytelling, thư tay số, máy tính quy đổi điểm.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/tulp.jpg">
 <style>
-/* Plan: CTUMP royal-blue band on ECG paper, a white lab-result slip, one signature: the conversion curve on ECG grid with gliding dots. Barlow Condensed for readouts, Be Vietnam Pro for text. Red only for the pulse. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#08192f);--sheet:light-dark(#fff,#0d2342);--ink:light-dark(#0B2545,#e8f0fb);--mute:light-dark(#4a5d78,#a3b5cd);--blue:light-dark(#2952A2,#1c3c7a);--navy:light-dark(#0B2545,#040d1b);--line:light-dark(#d6e2f2,#22406b);--grid:light-dark(#e9f0fa,#132c50);--red:light-dark(#D7263D,#ff6b7d);--toan:light-dark(#2952A2,#8fb4ff);--hoa:light-dark(#c25a14,#ffa463);--sinh:light-dark(#11805b,#4fd1a1);--bc:var(--toan)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Plan: one dark gallery palette. Classical medical paintings fill the screen; each letter paragraph is a scene with one huge white word; scenes crumble into stardust. Be Vietnam Pro for words and UI, Lora for the letter. */
+:root{color-scheme:dark;--bg:#06080f;--ink:#f3efe7;--mute:#a9b2c3;--line:rgba(255,255,255,.13);--grid:rgba(255,255,255,.05);--panel:rgba(7,10,19,.8);--card:#0b1020;--red:#ff5d64;--blue:#86abff;--toan:#8fb4ff;--hoa:#ffa463;--sinh:#4fd1a1;--bc:var(--toan)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0;font-variant-numeric:tabular-nums}
-.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+a{color:inherit}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.serif{font-family:Lora,Georgia,serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background-color:var(--blue);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;color:#fff;padding-block:clamp(20px,3vw,34px) 92px}
-.top{display:flex;align-items:center;gap:12px;margin:0;font-weight:500;color:#e4ecfb}
-.mark{width:34px;height:34px;flex:none}
-.hero h1{font-size:clamp(36px,5vw,52px);max-width:24ch;margin-top:clamp(18px,3vw,30px)}
-.lede{max-width:60ch;margin:14px 0 0;color:#d6e2f8}
-.in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
-.in:nth-child(2){animation-delay:.08s}.in:nth-child(3){animation-delay:.16s}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}}
-.ecg{display:block;width:100%;height:auto;margin-top:clamp(14px,2.4vw,26px);overflow:visible}
-.ecg path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw 2s cubic-bezier(.65,0,.35,1) .3s both}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.ecg .dot{fill:var(--red);stroke:#fff;stroke-width:2.5;animation:pop .35s 2.2s both}
-.ecg .ring{fill:none;stroke:#fff;stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;animation:beat 1.6s ease-out 2.4s infinite}
-@keyframes pop{from{opacity:0;transform:scale(.3)}}
-@keyframes beat{0%{opacity:.75;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.2)}}
+#stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:#05070d}
+.sc{position:absolute;inset:0;opacity:0}
+.sc img{display:block;width:100%;height:100%;object-fit:cover;will-change:transform}
+.sc.void{background:radial-gradient(120% 90% at 50% 40%,#101a33 0%,#06080f 60%)}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,8,15,.6),rgba(6,8,15,0) 20%,rgba(6,8,15,0) 48%,rgba(6,8,15,.9)),linear-gradient(90deg,rgba(6,8,15,.45),rgba(6,8,15,0) 45%)}
+#ring{position:absolute;left:50%;top:46%;width:44vmin;height:44vmin;transform:translate(-50%,-50%);pointer-events:none}
+#ring circle,#ring path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.bar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.brand svg{width:26px;height:26px;flex:none}
+.jump{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.92);color:#0b0f1a;font-weight:600;text-decoration:none;transition:transform .2s,background .2s}
+.jump:hover{background:#fff;transform:translateY(-1px)}
+.toc{position:fixed;z-index:6;left:max(4vw,16px);top:84px;display:none;flex-direction:column;gap:2px;font-size:14px}
+.toc a{text-decoration:none;color:rgba(243,239,231,.5);padding:3px 0;transition:color .4s}
+.toc a.on{color:#fff}
+.toc{transition:opacity .4s}.toc.dim{opacity:0;pointer-events:none}
+.bar{background:linear-gradient(rgba(6,8,15,.72),rgba(6,8,15,0))}
+@media(min-width:1100px){.toc{display:flex}}
 </style>
-<header class="hero">
-  <div class="wrap">
-    <p class="top in">
-      <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M14 8h6v6h6v6h-6v6h-6v-6H8v-6h6z" fill="#D7263D"/></svg>
-      <span>Tặng tập thể lớp 12B2 (2K9), lớp thầy Hồ Viết Thống</span>
-    </p>
-    <h1 class="in">Quy đổi điểm V-SAT sang điểm thi THPT, khối B</h1>
-    <p class="lede in">Nhập điểm V-SAT ba môn Toán, Hóa học, Sinh học. App đổi từng môn sang thang 10 của kỳ thi tốt nghiệp THPT theo bảng quy đổi năm 2026, rồi cộng tổng tổ hợp B00.</p>
-  </div>
-  <svg class="ecg" viewBox="0 0 1200 90" aria-hidden="true">
-    <path pathLength="1" d="M0 60L204 60Q212 50 220 60L236 60L242 66L250 12L258 76L266 60L286 60Q302 44 318 60L574 60Q582 50 590 60L606 60L612 66L620 12L628 76L636 60L656 60Q672 44 688 60L944 60Q952 50 960 60L976 60L982 66L990 12L998 76L1006 60L1026 60Q1042 44 1058 60L1160 60"/>
-    <circle class="ring" cx="1160" cy="60" r="6"/>
-    <circle class="dot" cx="1160" cy="60" r="6"/>
-  </svg>
+<div id="stage" aria-hidden="true">
+  <div class="sc" data-pos=".5 .3" data-z="1" data-o=".5 .4"><img src="img/tulp.jpg" alt=""></div>
+  <div class="sc" data-pos=".5 .3" data-z="1" data-o=".5 .35"><img src="img/gachet.jpg" alt=""></div>
+  <div class="sc" data-pos=".46 .55" data-z="1" data-o=".45 .5"><img src="img/doctor.jpg" alt=""></div>
+  <div class="sc" data-pos=".5 .1" data-z="1" data-o=".5 .3"><img src="img/vesalius.jpg" alt=""></div>
+  <div class="sc" data-pos=".3 .2" data-z="1.55" data-o=".28 .2"><img src="img/tulp.jpg" alt=""></div>
+  <div class="sc" data-pos=".5 .35" data-z="1" data-o=".5 .4"><img src="img/vitruve.jpg" alt=""></div>
+  <div class="sc void" data-pos=".5 .5" data-z="1" data-o=".5 .5"></div>
+  <div class="shade"></div>
+  <svg id="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="99"/><circle cx="100" cy="100" r="93" stroke-dasharray="1 6"/><path d="M100 0v10M100 190v10M0 100h10M190 100h10"/></svg>
+</div>
+<canvas id="fx"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#mo-dau"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12.5" fill="#fff"/><path d="M10.6 6h4.8v4.6H20v4.8h-4.6V20h-4.8v-4.6H6v-4.8h4.6z" fill="#e5484d"/></svg><span>Gửi 12B2</span></a>
+  <a class="jump" href="#quy-doi">Quy đổi điểm</a>
 </header>
+<nav class="toc" aria-label="Các phần">
+  <a href="#mo-dau">12B2</a><a href="#thuc-khuya">Thức khuya</a><a href="#binh-tinh">Bình tĩnh</a><a href="#kien-dinh">Kiên định</a><a href="#thuong-nhau">Thương nhau</a><a href="#quy-doi">Quy đổi</a><a href="#tin-vui">Tin vui</a>
+</nav>
 
 <style>
-.sheet{background:var(--sheet);border-radius:18px;margin-top:-70px;position:relative;display:grid;grid-template-columns:minmax(0,1fr);box-shadow:0 0 0 1px var(--line),0 30px 60px -36px rgba(11,37,69,.55)}
-@media(min-width:960px){.sheet{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.pane+.pane{border-top:0!important;border-left:1px solid var(--line)}}
+main{position:relative;z-index:2}
+.ch{position:relative;height:180vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh}
+.word{position:absolute;left:max(4vw,16px);bottom:max(7vh,36px);margin:0;font-weight:800;font-size:clamp(56px,11vw,172px);line-height:.95;letter-spacing:-.035em;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.35)}
+.word span{display:inline-block;opacity:0;transform:translateY(.45em) rotate(4deg);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s;transition-delay:calc(var(--i,0)*40ms)}
+.on .word span{opacity:1;transform:none}
+.ch .word{opacity:calc((var(--pres,0) - .55) * 3)}
+.para{position:absolute;right:max(4vw,16px);top:44%;width:min(460px,40vw);margin:0;padding:22px 26px;border-radius:18px;background:var(--panel);border:1px solid var(--line);font:18px/1.72 Lora,Georgia,serif;color:#f1ece2;opacity:calc((var(--pres,0) - .4) * 2.2);transform:translateY(calc(-50% + (1 - var(--pres,0)) * 40px))}
+.cut{position:absolute;left:var(--x);top:var(--y);opacity:calc((var(--pres,0) - .4) * 2.2)}
+.cut>div{animation:bob 6s ease-in-out infinite;transform:rotate(var(--r,0deg))}
+@keyframes bob{50%{transform:translateY(-10px) rotate(var(--r,0deg))}}
+.notif{width:280px;padding:12px 14px;border-radius:18px;background:rgba(36,40,54,.9);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px -20px rgba(0,0,0,.6);font-size:14px}
+.notif p{margin:0}.notif .t{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}.notif b{display:block;font-size:15px;margin-top:2px}
+.mon{width:250px;padding:14px 16px;border-radius:16px;background:rgba(5,14,12,.88);border:1px solid rgba(79,209,161,.35);color:#7ff2c4;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.mon .r{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.mon .n{font-size:40px;font-weight:800;line-height:1}
+.mon svg{display:block;width:100%;height:46px;margin-top:6px;overflow:hidden}.mon path{fill:none;stroke:#4fd1a1;stroke-width:2;stroke-linejoin:round;animation:run 2.4s linear infinite}
+@keyframes run{to{transform:translateX(-110px)}}
+.note{width:250px;padding:16px 16px 18px;background:#f4e17c;color:#2b2310;border-radius:3px;box-shadow:0 24px 40px -18px rgba(0,0,0,.6);font:italic 16px/1.45 Lora,Georgia,serif}
+.note label{display:block}.note input{width:100%;margin-top:8px;border:0;border-bottom:1.5px solid rgba(43,35,16,.45);background:transparent;font:italic 17px Lora,Georgia,serif;color:#2b2310;padding:6px 0;min-height:40px}
+.note input:focus{outline:none;border-bottom-color:#2b2310}
+.chat{width:290px;display:grid;gap:8px;font-size:14.5px}
+.chat .h{font-size:13px;color:var(--mute);padding-left:4px}
+.chat p{margin:0;padding:10px 14px;border-radius:18px;max-width:86%}
+.chat .a{background:rgba(44,48,62,.92);border-bottom-left-radius:6px}
+.chat .b{background:#3d6dfa;justify-self:end;border-bottom-right-radius:6px}
+@media(max-width:760px){
+  .word{top:78px;bottom:auto;font-size:clamp(46px,14.5vw,96px)}
+  .para{left:16px;right:16px;width:auto;top:auto;bottom:16px;max-height:calc(100svh - 250px);overflow:auto;font-size:16.5px;padding:18px 18px;transform:translateY(calc((1 - var(--pres,0)) * 30px))}
+  .cut{left:auto;right:16px;top:calc(78px + 15vw + 12px);transform:scale(.82);transform-origin:top right}
+}
+</style>
+<main>
+
+<style>
+.hero{height:240vh}
+.greet{position:absolute;left:50%;top:calc(46% + 22vmin + 26px);transform:translateX(-50%);width:min(560px,calc(100% - 32px));text-align:center;margin:0;font:italic clamp(18px,2.2vw,22px)/1.5 Lora,Georgia,serif;opacity:var(--g,1)}
+.hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;color:var(--mute);opacity:var(--g,1)}
+.hint i{width:1px;height:42px;background:linear-gradient(#fff,transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{opacity:0}}
+.sub{position:absolute;left:max(4vw,16px);bottom:max(7vh,36px);margin:0;max-width:34ch;font-size:clamp(16px,1.6vw,19px);color:#e3e7ef;opacity:var(--w,0);transform:translateY(calc((1 - var(--w,0))*16px))}
+.hero .word{bottom:calc(max(7vh,36px) + 74px);font-size:clamp(84px,19vw,280px)}
+@media(max-width:760px){.hero .word{top:auto;bottom:calc(max(7vh,36px) + 96px)}}
+</style>
+<section id="mo-dau" class="ch hero" data-s="0">
+  <div class="pin">
+    <p class="greet">Thân gửi tập thể lớp 12B2 (2k9) của thầy Hồ Viết Thống,</p>
+    <div class="hint" aria-hidden="true"><span>Cuộn để mở thư</span><i></i></div>
+    <h1 class="word" data-w="12B2">12B2</h1>
+    <p class="sub">Một lá thư của anh Quốc Nam, kèm công cụ quy đổi điểm V-SAT khối B.</p>
+  </div>
+</section>
+
+<section id="thuc-khuya" class="ch" data-s="1">
+  <div class="pin">
+    <h2 class="word" data-w="Thức khuya">Thức khuya</h2>
+    <div class="cut" style="--x:38%;--y:12%;--r:-3deg" aria-hidden="true"><div class="notif"><p class="t"><span>Điểm thi thử</span><span>23:47</span></p><b>Thi thử lần 3 đã có điểm</b><p>Toán 6,25, Hóa 5,75, Sinh 7,00</p></div></div>
+    <p class="para">Anh biết giờ này các em mệt lắm. Ngày học trên lớp với học thêm, tối về lại ngồi chạy đề tới khuya. Có hôm thi thử xong, nhìn điểm mà chỉ muốn úp mặt xuống bàn. Những lúc như vậy, cứ cho phép mình mệt một chút, khóc cũng được. Rồi lau mặt, ngồi dậy học tiếp. Ai học lớp 12 cũng từng có những tối như thế.</p>
+  </div>
+</section>
+
+<section id="binh-tinh" class="ch" data-s="2">
+  <div class="pin">
+    <h2 class="word" data-w="Bình tĩnh">Bình tĩnh</h2>
+    <div class="cut" style="--x:40%;--y:14%;--r:2deg" aria-hidden="true"><div class="mon"><div class="r"><span>Nhịp tim</span><span>bpm</span></div><div class="n">72</div><svg viewBox="0 0 220 46" preserveAspectRatio="none"><path d="M0 30H20l4-4 4 4h6l3 4 5-26 5 30 4-8h12l6-6 6 6H110l4-4 4 4h6l3 4 5-26 5 30 4-8h12l6-6 6 6H220l4-4 4 4h6l3 4 5-26 5 30 4-8h12l6-6 6 6H330"/></svg></div></div>
+    <p class="para">Chúc cả lớp thi V-SAT thật tốt. Anh mong ngày bước ra khỏi phòng thi, em nào cũng thấy nhẹ lòng vì biết mình đã làm hết sức. Vào phòng thi cứ bình tĩnh, câu nào chắc thì làm trước, câu khó để lại sau.</p>
+  </div>
+</section>
+
+<section id="kien-dinh" class="ch" data-s="3">
+  <div class="pin">
+    <h2 class="word" data-w="Kiên định">Kiên định</h2>
+    <div class="cut" style="--x:44%;--y:18%;--r:-4deg"><div class="note"><label for="lydo">Lý do đầu tiên em chọn con đường này:</label><input id="lydo" type="text" autocomplete="off" placeholder="viết vào đây…" maxlength="80"></div></div>
+    <p class="para">Năm nay các em sẽ nghe rất nhiều lời khuyên về chọn ngành, chọn trường. Có lựa chọn được cả nhà ủng hộ ngay, cũng có lựa chọn phải thuyết phục ba mẹ rất lâu. Con đường nào cũng vậy, một khi các em chọn vì thật lòng muốn đi thì cứ kiên định tới cùng. Sẽ có lúc điểm thấp, có lúc nhìn bạn bè đi nhanh hơn mà chạnh lòng. Những lúc đó, hãy nhớ lại lý do đầu tiên khiến mình bước vào con đường này. Anh tin chừng đó đủ để giữ các em đứng vững.</p>
+  </div>
+</section>
+
+<section id="thuong-nhau" class="ch" data-s="4">
+  <div class="pin">
+    <h2 class="word" data-w="Thương nhau">Thương nhau</h2>
+    <div class="cut" style="--x:33%;--y:14%;--r:0deg" aria-hidden="true"><div class="chat"><span class="h">Nhóm lớp 12B2</span><p class="a">Mai ai cho mượn bút không?</p><p class="b">Có nè, ngồi chung bàn luôn.</p></div></div>
+    <p class="para">Năm cuối cấp trôi nhanh lắm. Mới hôm nào còn mượn bút nhau, chép bài chung, vậy mà hết năm nay mỗi đứa một nơi. Phải ra trường rồi anh mới thấy tiếc những ngày được ngồi chung một lớp. Các em thương nhau nhiều một chút, kéo nhau cùng học, đừng để áp lực thi cử làm mình xa nhau. Và nhớ nói lời cảm ơn thầy Thống khi còn ngồi trong lớp của thầy, đừng đợi tới lễ ra trường mới nói.</p>
+  </div>
+</section>
+
+<style>
+.tool{position:relative;padding:30vh max(4vw,16px) 16vh}
+.tool .word{position:static;margin-bottom:18px}
+.tool .lead{max-width:56ch;margin:0 0 32px;color:#e3e7ef;font-size:clamp(16px,1.6vw,19px)}
+.box{max-width:1240px;margin-inline:auto;background:rgba(9,12,22,.9);border:1px solid var(--line);border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr);box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+@media(min-width:960px){.box{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.pane+.pane{border-top:0!important;border-left:1px solid var(--line)}}
 .pane{padding:clamp(18px,2.6vw,32px)}
 .pane+.pane{border-top:1px solid var(--line)}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid var(--ink)}
-.ph h2{font-size:30px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.4)}
+.ph h3{font-size:24px;font-weight:600}
 .ph p{margin:0;color:var(--mute);font-size:14px}
 .cols{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;padding:10px 12px 4px 46px}
 .row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;transition:background .35s}
-.row.on{background:color-mix(in srgb,var(--c) 7%,transparent)}
+.row.on{background:color-mix(in srgb,var(--c) 10%,transparent)}
 .tube{width:18px;height:72px;border:2px solid var(--c);border-top-width:9px;border-radius:3px 3px 10px 10px;position:relative;overflow:hidden}
 .tube i{position:absolute;left:0;right:0;bottom:0;height:0;background:color-mix(in srgb,var(--c) 75%,transparent)}
 .lf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
 .lf label{font-weight:600;font-size:17px}
 .fld{display:flex;align-items:baseline;gap:4px;color:var(--mute)}
-.fld input{width:92px;height:44px;padding:0 10px;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:600;text-align:right;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums;transition:border-color .25s}
-.fld input:focus{border-color:var(--c);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.fld input{width:92px;height:44px;padding:0 10px;font-size:24px;font-weight:600;text-align:right;color:var(--ink);background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums;transition:border-color .25s}
+.fld input:focus{border-color:var(--c);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
 .fld input[aria-invalid=true]{border-color:var(--red)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:0;background:transparent;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,0%),var(--line) 0)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--sheet);border:3px solid var(--c);transition:transform .2s}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,0%),rgba(255,255,255,.14) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#0b1020;border:3px solid var(--c);transition:transform .2s}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
 input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--c)}
-input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--sheet);border:3px solid var(--c)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#0b1020;border:3px solid var(--c)}
 .out{text-align:right;min-width:94px}
-.out .num{display:block;font-size:46px}
-.out small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.num{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.out .num{display:block;font-size:42px}
+.out small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
 .out small.err{color:var(--red)}
-@media(max-width:520px){.out{min-width:76px}.out .num{font-size:40px}.row{gap:12px;padding-inline:8px}.cols{padding-left:40px}}
-.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px;flex-wrap:wrap;margin-top:12px;padding:16px 12px 0;border-top:2px solid var(--ink)}
+@media(max-width:520px){.out{min-width:76px}.out .num{font-size:36px}.row{gap:12px;padding-inline:8px}.cols{padding-left:40px}}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px;flex-wrap:wrap;margin-top:12px;padding:16px 12px 0;border-top:1px solid rgba(255,255,255,.4)}
 .tot b{display:block;font-size:17px}
 .tot small{display:block;color:var(--mute);font-size:14px;max-width:30ch}
-.big{font-size:clamp(60px,8vw,84px)}
-.big .of{font-size:.38em;color:var(--mute);margin-left:4px}
+.big{font-size:clamp(56px,7.5vw,84px)}
+.big .of{font-size:.36em;color:var(--mute);margin-left:4px;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:500;transition:background .2s,border-color .2s,transform .15s}
-.btn:hover{border-color:var(--toan)}
+.btn:hover{border-color:rgba(255,255,255,.5)}
 .btn:active{transform:scale(.97)}
-.btn.pri{background:var(--toan);border-color:var(--toan);color:var(--sheet)}
+.btn.pri{background:#fff;border-color:#fff;color:#0b0f1a}
 .msg{font-size:14px;color:var(--mute);margin:12px 0 0;min-height:1.5em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:500;transition:background .3s,color .3s,border-color .3s}
-.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--sheet)}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#0b0f1a}
 #chart{display:block;width:100%;height:clamp(270px,36vw,390px);margin-top:16px;touch-action:pan-y}
-#chart line.mi{stroke:var(--grid)}#chart line.ma{stroke:var(--line)}
+#chart line.mi{stroke:var(--grid)}#chart line.ma{stroke:rgba(255,255,255,.11)}
 #chart text{font:13px "Be Vietnam Pro",sans-serif;fill:var(--mute)}
 #chart .cv{fill:none;stroke:var(--c);stroke-width:1.6;opacity:.28;stroke-linejoin:round;transition:opacity .4s,stroke-width .4s}
 #chart .cv.on{opacity:1;stroke-width:2.8}
-#chart .bv{fill:var(--bc);opacity:.11}
-#chart .ch{fill:none;stroke:var(--ink);stroke-dasharray:3 4;opacity:.45}
-#chart .dot circle{fill:var(--c);stroke:var(--sheet);stroke-width:2}
-#chart .dot .halo{opacity:.2;stroke:none}
+#chart .bv{fill:var(--bc);opacity:.13}
+#chart .ch{fill:none;stroke:#fff;stroke-dasharray:3 4;opacity:.4}
+#chart .dot circle{fill:var(--c);stroke:#0b1020;stroke-width:2}
+#chart .dot .halo{opacity:.25;stroke:none}
 #chart .dot:not(.on){opacity:.6}#chart .dot:not(.on) .halo{display:none}
-#chart #ro rect{fill:var(--ink)}#chart #ro text{fill:var(--sheet);font-weight:600}
-.fx{margin:14px 0 0;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;max-width:none}
+#chart #ro rect{fill:#fff}#chart #ro text{fill:#0b0f1a;font-weight:600}
+.fx{margin:14px 0 0;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
 .fx b{color:var(--ink);font-weight:600}
+.more{max-width:1240px;margin:28px auto 0;display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.more{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.more h3{font-size:clamp(22px,2.4vw,28px);font-weight:600;margin-bottom:14px}
+.steps{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;max-width:62ch}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b0f1a;font-weight:800;font-size:14px}
+.steps b{display:block}
+.rule{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin:4px 0 16px}
+.notes p{margin:0 0 10px;color:var(--mute);font-size:15px;max-width:62ch}
+.notes a{color:var(--blue)}
+.tw{overflow-x:auto;background:rgba(9,12,22,.88);border:1px solid var(--line);border-radius:16px;padding:6px 8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:1px solid rgba(255,255,255,.4);padding:8px 10px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;transition:background .4s}
+tr:last-child td{border-bottom:0}
+tr.on td{background:color-mix(in srgb,var(--bc) 18%,transparent);font-weight:600}
+@media(max-width:520px){th,td{padding-inline:6px}}
 </style>
-<main class="wrap">
-  <section class="sheet" aria-label="Quy đổi điểm">
+<section id="quy-doi" class="tool" data-s="5">
+  <h2 class="word" data-w="Quy đổi">Quy đổi</h2>
+  <p class="lead">Nhập điểm V-SAT ba môn. App đổi từng môn sang thang 10 của kỳ thi tốt nghiệp THPT theo bảng bách phân vị năm 2026, rồi cộng tổng tổ hợp B00.</p>
+  <div class="box">
     <div class="pane">
-      <div class="ph">
-        <h2>Phiếu quy đổi</h2>
-        <p>Tổ hợp B00, bảng V-SAT năm 2026</p>
-      </div>
+      <div class="ph"><h3>Phiếu quy đổi</h3><p>Tổ hợp B00, bảng V-SAT năm 2026</p></div>
       <div class="cols" aria-hidden="true"><span>Điểm V-SAT (0–150)</span><span>Điểm THPT</span></div>
-
-      <div class="row" id="row-toan" data-k="toan" style="--c:var(--toan)">
+      <div class="row" id="row-toan" style="--c:var(--toan)">
         <div class="tube" aria-hidden="true"><i id="t-toan"></i></div>
-        <div>
-          <div class="lf"><label for="x-toan">Toán</label><span class="fld"><input id="x-toan" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-toan"><span>/150</span></span></div>
-          <input id="r-toan" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Toán">
-        </div>
+        <div><div class="lf"><label for="x-toan">Toán</label><span class="fld"><input id="x-toan" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-toan"><span>/150</span></span></div>
+        <input id="r-toan" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Toán"></div>
         <div class="out"><span class="num" id="y-toan" aria-hidden="true">—</span><small id="b-toan">Chưa nhập</small></div>
       </div>
-
-      <div class="row" id="row-hoa" data-k="hoa" style="--c:var(--hoa)">
+      <div class="row" id="row-hoa" style="--c:var(--hoa)">
         <div class="tube" aria-hidden="true"><i id="t-hoa"></i></div>
-        <div>
-          <div class="lf"><label for="x-hoa">Hóa học</label><span class="fld"><input id="x-hoa" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-hoa"><span>/150</span></span></div>
-          <input id="r-hoa" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Hóa học">
-        </div>
+        <div><div class="lf"><label for="x-hoa">Hóa học</label><span class="fld"><input id="x-hoa" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-hoa"><span>/150</span></span></div>
+        <input id="r-hoa" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Hóa học"></div>
         <div class="out"><span class="num" id="y-hoa" aria-hidden="true">—</span><small id="b-hoa">Chưa nhập</small></div>
       </div>
-
-      <div class="row" id="row-sinh" data-k="sinh" style="--c:var(--sinh)">
+      <div class="row" id="row-sinh" style="--c:var(--sinh)">
         <div class="tube" aria-hidden="true"><i id="t-sinh"></i></div>
-        <div>
-          <div class="lf"><label for="x-sinh">Sinh học</label><span class="fld"><input id="x-sinh" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-sinh"><span>/150</span></span></div>
-          <input id="r-sinh" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Sinh học">
-        </div>
+        <div><div class="lf"><label for="x-sinh">Sinh học</label><span class="fld"><input id="x-sinh" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-describedby="b-sinh"><span>/150</span></span></div>
+        <input id="r-sinh" type="range" min="0" max="150" step="0.25" value="0" aria-label="Kéo để chọn điểm V-SAT môn Sinh học"></div>
         <div class="out"><span class="num" id="y-sinh" aria-hidden="true">—</span><small id="b-sinh">Chưa nhập</small></div>
       </div>
-
       <div class="tot">
         <div><b>Tổng điểm B00</b><small id="tl">Cần đủ điểm 3 môn để tính tổng.</small></div>
         <div class="num big" aria-hidden="true"><span id="sum">—</span><span class="of">/30</span></div>
       </div>
-
       <div class="acts">
         <button class="btn pri" id="copy" type="button">Sao chép kết quả</button>
         <button class="btn" id="demo" type="button">Xem điểm anh Quốc Nam (2K8)</button>
@@ -165,81 +270,239 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <p class="msg" id="msg" aria-live="polite"></p>
       <p class="sr" id="live" aria-live="polite"></p>
     </div>
-
     <div class="pane">
-      <div class="ph">
-        <h2>Đường quy đổi</h2>
+      <div class="ph"><h3>Đường quy đổi</h3>
         <div class="chips" role="group" aria-label="Chọn môn xem trên biểu đồ">
           <button class="chip" type="button" data-k="toan" style="--c:var(--toan)" aria-pressed="true">Toán</button>
           <button class="chip" type="button" data-k="hoa" style="--c:var(--hoa)" aria-pressed="false">Hóa học</button>
           <button class="chip" type="button" data-k="sinh" style="--c:var(--sinh)" aria-pressed="false">Sinh học</button>
         </div>
       </div>
-      <svg id="chart" role="img" aria-label="Đường quy đổi điểm V-SAT (trục ngang, 0 đến 150) sang điểm THPT (trục dọc, 0 đến 10) của môn đang chọn, với điểm của bạn đánh dấu trên đường"></svg>
-      <p class="fx" id="fx"></p>
-    </div>
-  </section>
-</main>
-
-<style>
-.how{display:grid;gap:clamp(28px,4vw,64px);grid-template-columns:minmax(0,1fr);padding-block:clamp(40px,6vw,80px)}
-@media(min-width:900px){.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.how h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:16px}
-.how p,.how li{max-width:62ch}
-.steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:14px;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
-.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font:600 17px "Barlow Condensed",sans-serif}
-.steps b{display:block}
-.rule{font-family:"Barlow Condensed",sans-serif;font-size:clamp(24px,3vw,30px);font-weight:600;margin:6px 0 4px;color:var(--ink)}
-.note{border-top:1px solid var(--line);padding-top:16px;margin-top:22px;color:var(--mute);font-size:15px}
-.note p{margin:0 0 10px}
-.note a{color:var(--toan)}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
-td{padding:9px 10px;border-bottom:1px solid var(--line);transition:background .4s;white-space:nowrap}
-@media(max-width:520px){th,td{padding-inline:6px}}
-tr.on td{background:color-mix(in srgb,var(--bc) 15%,transparent);font-weight:600}
-</style>
-<section class="wrap how">
-  <div>
-    <h2>Bảng quy đổi được làm như thế nào</h2>
-    <ol class="steps">
-      <li><span><b>Ghép điểm của cùng thí sinh</b>Mỗi lượt thi V-SAT năm 2026 được ghép với điểm thi tốt nghiệp THPT 2026 của chính thí sinh đó.</span></li>
-      <li><span><b>Chia theo mốc bách phân vị</b>Các mốc top 0,5%, 1%, 2%, 5%, 10%, 20%… 90% được xác định riêng trên phổ điểm V-SAT và phổ điểm THPT, tạo thành từng cặp khoảng tương ứng.</span></li>
-      <li><span><b>Nội suy tuyến tính trong khoảng</b>Điểm của bạn rơi vào khoảng a &lt; x ≤ b của V-SAT thì được đổi sang khoảng c &lt; y ≤ d của THPT theo công thức dưới đây, làm tròn đến 2 chữ số thập phân.</span></li>
-    </ol>
-    <p class="rule">y = c + (x − a) ÷ (b − a) × (d − c)</p>
-    <div class="note">
-      <p>2K9 sẽ thi năm 2027 và dùng bảng quy đổi năm 2027, chỉ được công bố sau kỳ thi tốt nghiệp THPT 2027. Kết quả ở đây dùng bảng 2026 nên chỉ để tham khảo và ước lượng vị trí của mình.</p>
-      <p>Tổng B00 chưa cộng điểm ưu tiên khu vực, đối tượng. Mỗi trường có quy định xét tuyển riêng, hãy đối chiếu đề án tuyển sinh của trường bạn đăng ký.</p>
-      <p>Nguồn số liệu: <a href="https://tuyensinh.ctu.edu.vn/images/upload/TT_TS/2026/Thong-bao-Bang-quy-doi-diem-V-SAT-nam-2026_chinh-thuc.signed.signed.signed.pdf">Thông báo 2156/TB-ĐHCT-ĐT ngày 07/7/2026 của Đại học Cần Thơ</a>, theo Công văn 299/KTĐGQG-PTCCĐG của Trung tâm Khảo thí quốc gia và Đánh giá chất lượng giáo dục.</p>
+      <svg id="chart" role="img" aria-label="Đường quy đổi điểm V-SAT (trục ngang, 0 đến 150) sang điểm THPT (trục dọc, 0 đến 10) của môn đang chọn, với điểm của em đánh dấu trên đường"></svg>
+      <p class="fx" id="fx-line"></p>
     </div>
   </div>
-  <div>
-    <h2 id="tt">Bảng 2026 môn Toán</h2>
-    <div class="tw">
-      <table>
-        <thead><tr><th>Thứ hạng</th><th>V-SAT (a &lt; x ≤ b)</th><th>THPT (c &lt; y ≤ d)</th></tr></thead>
-        <tbody id="tb"></tbody>
-      </table>
+  <div class="more">
+    <div>
+      <h3>Bảng quy đổi được làm như thế nào</h3>
+      <ol class="steps">
+        <li><span><b>Ghép điểm của cùng thí sinh</b>Mỗi lượt thi V-SAT năm 2026 được ghép với điểm thi tốt nghiệp THPT 2026 của chính thí sinh đó.</span></li>
+        <li><span><b>Chia theo mốc bách phân vị</b>Các mốc top 0,5%, 1%, 2%, 5%, 10%, 20%… 90% được xác định riêng trên phổ điểm V-SAT và phổ điểm THPT, tạo thành từng cặp khoảng tương ứng.</span></li>
+        <li><span><b>Nội suy tuyến tính trong khoảng</b>Điểm rơi vào khoảng a &lt; x ≤ b của V-SAT được đổi sang khoảng c &lt; y ≤ d của THPT theo công thức dưới đây, làm tròn 2 chữ số thập phân.</span></li>
+      </ol>
+      <p class="rule">y = c + (x − a) ÷ (b − a) × (d − c)</p>
+      <div class="notes">
+        <p>2K9 sẽ thi năm 2027 và dùng bảng quy đổi năm 2027, chỉ công bố sau kỳ thi tốt nghiệp THPT 2027. Kết quả ở đây dùng bảng 2026 nên chỉ để tham khảo.</p>
+        <p>Tổng B00 chưa cộng điểm ưu tiên khu vực, đối tượng. Hãy đối chiếu đề án tuyển sinh của trường em đăng ký.</p>
+        <p>Nguồn số liệu: <a href="https://tuyensinh.ctu.edu.vn/images/upload/TT_TS/2026/Thong-bao-Bang-quy-doi-diem-V-SAT-nam-2026_chinh-thuc.signed.signed.signed.pdf">Thông báo 2156/TB-ĐHCT-ĐT ngày 07/7/2026 của Đại học Cần Thơ</a>, theo Công văn 299/KTĐGQG-PTCCĐG của Trung tâm Khảo thí quốc gia và Đánh giá chất lượng giáo dục.</p>
+      </div>
+    </div>
+    <div>
+      <h3 id="tt">Bảng 2026 môn Toán</h3>
+      <div class="tw"><table><thead><tr><th>Thứ hạng</th><th>V-SAT (a &lt; x ≤ b)</th><th>THPT (c &lt; y ≤ d)</th></tr></thead><tbody id="tb"></tbody></table></div>
     </div>
   </div>
 </section>
 
 <style>
-.foot{background:var(--navy);color:#fff;padding-block:clamp(36px,5vw,64px)}
-.foot h2{font-size:clamp(32px,4.4vw,48px);max-width:20ch}
-.foot p{margin:14px 0 0;color:#c9d6ea;max-width:62ch}
-.foot .fine{font-size:14px;color:#9fb2cc;margin-top:28px}
+.fin{height:260vh}
+.fin .end{position:absolute;left:50%;top:60%;transform:translate(-50%,calc((1 - var(--e,0))*24px));width:min(620px,calc(100% - 32px));text-align:center;opacity:var(--e,0)}
+.fin .end p{margin:0 0 18px;font:clamp(18px,2vw,21px)/1.7 Lora,Georgia,serif;color:#f1ece2}
+.fin .sign{font-style:italic;color:var(--mute)}
+.fin .sign b{display:block;font-style:normal;font-weight:600;color:#fff;font-size:1.1em;margin-top:2px}
+.fin .word{display:none;left:50%;transform:translateX(-50%);top:18%;bottom:auto;font-size:clamp(84px,20vw,260px)}
+.nofx .fin .word{display:block}
+.nofx .fin .word span{opacity:1;transform:none}
+@media(max-width:760px){.fin .end{top:auto;bottom:6vh}}
+footer{position:relative;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding:32px max(4vw,16px) 40px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 8px;max-width:90ch}
 </style>
-<footer class="foot">
-  <div class="wrap">
-    <h2>Chúc cả lớp mùa thi 2027 thật vững vàng.</h2>
-    <p>Hẹn gặp 12B2 trên giảng đường, trong màu áo blouse trắng.</p>
-    <p class="fine">Ứng dụng không chính thức, lấy cảm hứng màu sắc từ Trường Đại học Y Dược Cần Thơ.</p>
+<section id="tin-vui" class="ch fin" data-s="6">
+  <div class="pin">
+    <h2 class="word" data-w="12B2" aria-hidden="true">12B2</h2>
+    <div class="end">
+      <p>Dù kết quả thế nào, anh vẫn thấy quý những gì các em đang cố gắng mỗi ngày. Chúc cả lớp giữ sức khỏe và đỗ đúng nguyện vọng. Anh chờ tin vui của 12B2.</p>
+      <p class="sign">Thân mến,<b>Huỳnh Lê Quốc Nam</b></p>
+    </div>
   </div>
+</section>
+</main>
+<footer>
+  <p>Tranh: Rembrandt, Buổi học giải phẫu của bác sĩ Tulp (1632); Vincent van Gogh, Bác sĩ Paul Gachet (1890); Luke Fildes, Người bác sĩ (1891); Andreas Vesalius, De humani corporis fabrica (1543), ảnh của Wellcome Collection, CC BY 4.0; Leonardo da Vinci, Người Vitruvius (khoảng 1490). Các tranh còn lại thuộc phạm vi công cộng, lấy từ Wikimedia Commons.</p>
+  <p>Ứng dụng không chính thức, làm tặng lớp 12B2 (2K9).</p>
 </footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- words: split letters for the rise ---------- */
+for(const w of document.querySelectorAll('.word')){
+  const t=(w.dataset.w||w.textContent).normalize('NFC');
+  w.setAttribute('aria-label',t);
+  w.innerHTML=Array.from(t).map((ch,i)=>`<span aria-hidden="true" style="--i:${i}">${ch===' '?'&nbsp;':ch}</span>`).join('');
+}
+
+/* ---------- scroll story ---------- */
+const stage=$('#stage'),scs=[...stage.querySelectorAll('.sc')],imgs=scs.map(s=>s.querySelector('img'));
+const conf=scs.map(s=>{const [px,py]=s.dataset.pos.split(' ').map(Number),[ox,oy]=s.dataset.o.split(' ').map(Number);return{px,py,ox,oy,z:+s.dataset.z}});
+scs.forEach((s,i)=>{const im=imgs[i];if(im){im.style.objectPosition=`${conf[i].px*100}% ${conf[i].py*100}%`;im.style.transformOrigin=`${conf[i].ox*100}% ${conf[i].oy*100}%`}});
+const secs=[...document.querySelectorAll('main>section')],sceneOf=secs.map(s=>+s.dataset.s);
+const tocEl=$('.toc'),toc=[...tocEl.querySelectorAll('a')];
+const ring=$('#ring'),hero=secs[0],fin=secs[secs.length-1];
+let tops=[],hts=[],vw=innerWidth,vh=innerHeight;
+function measure(){vw=innerWidth;vh=innerHeight;tops=secs.map(s=>s.offsetTop);hts=secs.map(s=>s.offsetHeight)}
+const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+const ez=x=>x<.5?4*x*x*x:1-((-2*x+2)**3)/2;
+const tb=(k,y)=>cl((vh*.9-(tops[k+1]-y))/(vh*.8));
+const lp=(i,y)=>cl((y-tops[i])/Math.max(1,hts[i]-vh));
+
+/* ---------- particles (stardust) ---------- */
+const cv=$('#fx'),g=cv.getContext('2d');
+let W=0,H=0,R=1,id=null,buf=null,fxOK=!RM,parts={},stars=null;
+function size(){
+  R=Math.min(1,Math.sqrt(1.3e6/(vw*vh)));
+  W=Math.round(vw*R);H=Math.round(vh*R);cv.width=W;cv.height=H;
+  id=g.createImageData(W,H);buf=new Uint32Array(id.data.buffer);parts={};stars=null;
+}
+function sample(si){
+  if(parts[si]!==undefined)return parts[si];
+  const im=imgs[si];if(!im||!im.complete||!im.naturalWidth)return null;
+  try{
+    const oc=document.createElement('canvas');oc.width=W;oc.height=H;const c=oc.getContext('2d');
+    const k=conf[si],iw=im.naturalWidth,ih=im.naturalHeight,s=Math.max(W/iw,H/ih),dw=iw*s,dh=ih*s,dx=(W-dw)*k.px,dy=(H-dh)*k.py,Z=k.z*1.04,ox=k.ox*W,oy=k.oy*H;
+    c.setTransform(Z,0,0,Z,ox-ox*Z,oy-oy*Z);c.drawImage(im,dx,dy,dw,dh);
+    const d=c.getImageData(0,0,W,H).data;
+    const target=W*H>7e5?30000:17000,gap=Math.max(3,Math.round(Math.sqrt(W*H/target)));
+    const n=Math.ceil(W/gap)*Math.ceil(H/gap);
+    const P={n:0,x:new Float32Array(n),y:new Float32Array(n),r:new Uint8Array(n),gg:new Uint8Array(n),b:new Uint8Array(n),d:new Float32Array(n),vx:new Float32Array(n),vy:new Float32Array(n),sd:new Float32Array(n)};
+    for(let y=gap>>1;y<H;y+=gap)for(let x=gap>>1;x<W;x+=gap){
+      const j=(y*W+x)*4,i=P.n++;
+      P.x[i]=x;P.y[i]=y;P.r[i]=d[j];P.gg[i]=d[j+1];P.b[i]=d[j+2];
+      P.d[i]=.45*(x/W)+.1*Math.random();
+      P.vx[i]=(.12+Math.random()*.55)*W;P.vy[i]=-(.04+Math.random()*.4)*H;P.sd[i]=Math.random()*6.283;
+    }
+    return parts[si]=P;
+  }catch(e){fxOK=false;document.documentElement.classList.add('nofx');g.clearRect(0,0,W,H);return parts[si]=null}
+}
+function makeStars(){
+  const oc=document.createElement('canvas');oc.width=W;oc.height=H;const c=oc.getContext('2d');
+  const fs=Math.min(W*.36,H*.34);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+  c.font=`800 ${fs}px "Be Vietnam Pro", system-ui, sans-serif`;c.fillText('12B2',W/2,H*(vw<760?.3:.33));
+  const d=c.getImageData(0,0,W,H).data,gap=Math.max(3,Math.round(fs/54)),pts=[];
+  for(let y=0;y<H;y+=gap)for(let x=0;x<W;x+=gap)if(d[(y*W+x)*4+3]>128)pts.push(x+(Math.random()-.5)*gap*.9,y+(Math.random()-.5)*gap*.9);
+  const n=pts.length/2,S={n,tx:new Float32Array(n),ty:new Float32Array(n),sx:new Float32Array(n),sy:new Float32Array(n),tw:new Float32Array(n),w:new Uint8Array(n)};
+  for(let i=0;i<n;i++){S.tx[i]=pts[2*i];S.ty[i]=pts[2*i+1];const a=Math.random()*6.283,r=(.35+Math.random()*.9)*Math.max(W,H)*.6;S.sx[i]=W/2+Math.cos(a)*r;S.sy[i]=H*.4+Math.sin(a)*r*.7;S.tw[i]=Math.random()*6.283;S.w[i]=Math.random()<.25?1:0}
+  stars=S;
+}
+function put(x,y,c){const xi=x|0,yi=y|0;if(xi<0||yi<0||xi>=W-1||yi>=H-1)return;const o=yi*W+xi;buf[o]=c;buf[o+1]=c;buf[o+W]=c;buf[o+W+1]=c}
+const col=(r,g,b,a)=>((a&255)<<24)|((b&255)<<16)|((g&255)<<8)|(r&255);
+function dissolve(P,t){
+  const n=P.n;
+  for(let i=0;i<n;i++){
+    let l=(t-P.d[i])/.45;if(l<=0)continue;if(l>1)l=1;
+    const q=l*l,a=255*(1-l)**1.3;if(a<6)continue;
+    const k=.25+l*.65,r=P.r[i]+(255-P.r[i])*k,gg=P.gg[i]+(248-P.gg[i])*k,b=P.b[i]+(235-P.b[i])*k;
+    put(P.x[i]+P.vx[i]*q+Math.sin(P.sd[i]+l*5)*22*l,P.y[i]+P.vy[i]*q+Math.cos(P.sd[i]+l*4)*14*l,col(r,gg,b,a));
+  }
+}
+function starfield(e,fade,time){
+  if(!stars)makeStars();
+  const S=stars,n=S.n;
+  for(let i=0;i<n;i++){
+    const ee=cl(e*1.15-(S.tw[i]/6.283)*.15),k=ez(ee);
+    const x=S.sx[i]+(S.tx[i]-S.sx[i])*k,y=S.sy[i]+(S.ty[i]-S.sy[i])*k;
+    const tw=.55+.45*Math.sin(time*.002+S.tw[i]);
+    const a=255*fade*(k>.98?.75+.25*tw:.35+.5*tw);
+    put(x,y,S.w[i]?col(255,236,200,a):col(225,235,255,a));
+  }
+}
+const dust=Array.from({length:180},()=>({a:Math.random()*6.283,r:.2+Math.random()*.9,s:.6+Math.random()*1.6,p:Math.random()*6.283}));
+function lensDust(e,time){
+  const cx=W/2,cy=H*.46,m=Math.max(W,H)*.55;
+  for(const d of dust){
+    const rr=(d.r*(1+e*2.6))*m,x=cx+Math.cos(d.a+time*.00005*d.s)*rr,y=cy+Math.sin(d.a+time*.00005*d.s)*rr*.8;
+    const a=160*(.5+.5*Math.sin(time*.0015*d.s+d.p))*(1-e);
+    if(a>4)put(x,y,col(200,225,255,a));
+  }
+}
+
+/* ---------- frame ---------- */
+let raf=0,needLoop=false,lastC=-1;
+function frame(time){
+  raf=0;needLoop=false;
+  const y=scrollY,n=secs.length;
+  let c=0;while(c<n-1&&tb(c,y)>=1)c++;
+  const t=c<n-1?tb(c,y):0,p=lp(c,y),A=sceneOf[c],B=c<n-1?sceneOf[c+1]:A;
+  const op=scs.map(()=>0),scl=conf.map(k=>k.z);
+  let mask=-1,front=0;
+  // hero lens
+  const hp=lp(0,y),he=RM?1:ez(cl(hp/.62)),r0=Math.min(vw,vh)*.22,rMax=Math.hypot(vw,vh)*.56,r=r0+(rMax-r0)*he;
+  scs[0].style.clipPath=he<1?`circle(${r.toFixed(1)}px at 50% 46%)`:'none';
+  ring.style.width=ring.style.height=(2*r+18)+'px';ring.style.opacity=cl(1-(r-r0)/(rMax*.45));
+  const heroS=(1.45-.45*he);
+  const sS=(s,pp)=>conf[s].z*(1+.04*pp)*(s===0?heroS:1);
+  if(t<=0){op[A]=1;scl[A]=sS(A,p)}
+  else{
+    if(fxOK&&!RM&&sample(A)){op[A]=1;mask=A;front=t/.45}
+    else op[A]=1-ez(t);
+    scl[A]=sS(A,1);
+    op[B]=RM?ez(t):ez(cl((t-.15)/.6));scl[B]=conf[B].z*(1.1-.1*ez(t));
+  }
+  for(let s=0;s<scs.length;s++){
+    const el=scs[s];el.style.opacity=op[s];
+    const im=imgs[s];if(im&&op[s]>0)im.style.transform=RM?'none':`scale(${scl[s].toFixed(4)})`;
+    const m=s===mask?`linear-gradient(90deg,transparent ${(front*100-6).toFixed(1)}%,#000 ${(front*100+4).toFixed(1)}%)`:'';
+    if(el._m!==m){el.style.webkitMaskImage=el.style.maskImage=m;el._m=m}
+  }
+  // section presence + words
+  for(let i=0;i<n;i++){
+    let pres=0;
+    if(i>=c-1&&i<=c+1){const pin=i===0?1:tb(i-1,y),pout=i<n-1?1-tb(i,y):1;pres=Math.min(pin,pout)}
+    secs[i].style.setProperty('--pres',pres.toFixed(3));
+    secs[i].classList.toggle('on',i===0?he>.55&&pres>.4:pres>.4);
+  }
+  hero.style.setProperty('--g',cl(1-hp/.25).toFixed(3));
+  hero.style.setProperty('--w',(cl((he-.6)/.4)*cl(1-tb(0,y)*2.4)).toFixed(3));
+  const cur=t>.5?c+1:c;
+  if(cur!==lastC){toc.forEach((a,i)=>a.classList.toggle('on',i===cur));tocEl.classList.toggle('dim',secs[cur].id==='quy-doi');lastC=cur}
+  // finale
+  const fi=n-1,fp=lp(fi,y),fe=cl((fp-.04)/.5);
+  fin.style.setProperty('--e',cl((fp-.42)/.25).toFixed(3));
+  // canvas
+  if(fxOK&&!RM){
+    buf.fill(0);
+    if(mask>=0&&parts[mask])dissolve(parts[mask],t);
+    if(c===0&&he<1){lensDust(he,time||performance.now());needLoop=true}
+    const nearFin=c===fi||(c===fi-1&&t>0);
+    if(nearFin){starfield(c===fi?fe:0,c===fi?1:t,time||performance.now());needLoop=true}
+    g.putImageData(id,0,0);
+  }
+  if(needLoop&&!document.hidden)kick();
+}
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+addEventListener('scroll',kick,{passive:true});
+let lastW=0,lastH=0,rt=0;
+function resized(){measure();if(fxOK&&(Math.abs(vw-lastW)>2||Math.abs(vh-lastH)>120)){lastW=vw;lastH=vh;size();warm()}kick()}
+addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resized,150)});
+const ro=new ResizeObserver(()=>{measure();kick()});ro.observe(document.querySelector('main'));
+measure();if(fxOK){lastW=vw;lastH=vh;size()}
+// warm up the next scene's particles while idle
+const idle=window.requestIdleCallback||(f=>setTimeout(f,200));
+function warm(i=0){if(!fxOK||i>=imgs.length)return;idle(()=>{if(imgs[i])sample(i);warm(i+1)})}
+imgs.forEach(im=>im&&im.addEventListener('load',kick));
+addEventListener('load',()=>{measure();warm();kick()});
+if(document.fonts)document.fonts.ready.then(()=>{stars=null;measure();kick()});
+if(RM){document.documentElement.classList.add('nofx');cv.style.display='none';ring.style.display='none'}
+kick();
+
+/* ---------- "lý do đầu tiên" note ---------- */
+const ly=$('#lydo');
+try{ly.value=localStorage.getItem('gui12b2-lydo')||''}catch(e){}
+ly.addEventListener('input',()=>{try{localStorage.setItem('gui12b2-lydo',ly.value)}catch(e){}});
+}
+</script>
 
 <script>
 {
@@ -263,10 +526,9 @@ const parse=v=>{v=v.trim().replace(',','.');if(v==='')return null;const n=Number
 
 const st={},el={};
 for(const s of S){st[s.k]={t:null,c:null,src:'txt',err:false};el[s.k]={x:$('#x-'+s.k),r:$('#r-'+s.k),y:$('#y-'+s.k),b:$('#b-'+s.k),t:$('#t-'+s.k),row:$('#row-'+s.k)}}
-let act='toan',sample=false,G=null,raf=0,last=0;
+let act='toan',sample=false,G=null,raf=0,last=0,started=false;
 const bc={on:false,a:0,b:0,c:0,d:0};
 const svg=$('#chart');
-
 const sx=x=>G.l+x/150*(G.w-G.l-G.r);
 const sy=y=>G.t+(1-y/10)*(G.h-G.t-G.b);
 
@@ -290,7 +552,6 @@ function draw(){
   svg.innerHTML=g;
   mark();paint();
 }
-
 function mark(){
   document.documentElement.style.setProperty('--bc',`var(--${act})`);
   for(const s of S){
@@ -302,9 +563,7 @@ function mark(){
   }
   for(const b of document.querySelectorAll('.chip'))b.setAttribute('aria-pressed',b.dataset.k===act);
 }
-
 function setAct(k){if(k===act)return;act=k;mark();info();kick()}
-
 function paint(){
   let sum=0,n=0;
   for(const s of S){
@@ -339,8 +598,7 @@ function paint(){
   tx.setAttribute('x',rx+9);tx.setAttribute('y',ry+18);
   ro.setAttribute('visibility','visible');
 }
-
-function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+function kick(){if(started&&!raf)raf=requestAnimationFrame(tick)}
 function tick(now){
   const dt=last?Math.min(64,now-last):16;last=now;
   const kf=RM?1:1-Math.exp(-dt/120);
@@ -362,7 +620,6 @@ function tick(now){
   paint();
   if(moving)raf=requestAnimationFrame(tick);else{raf=0;last=0}
 }
-
 function info(){
   for(const s of S){
     const o=st[s.k],b=el[s.k].b;
@@ -371,7 +628,7 @@ function info(){
   }
   const all=S.every(s=>st[s.k].t!=null);
   $('#tl').textContent=all?'Chưa cộng điểm ưu tiên khu vực, đối tượng.':'Cần đủ điểm 3 môn để tính tổng.';
-  const s=S.find(z=>z.k===act),o=st[act],fx=$('#fx');
+  const s=S.find(z=>z.k===act),o=st[act],fx=$('#fx-line');
   if(o.t==null)fx.textContent=`Nhập điểm V-SAT môn ${s.n} để xem cách tính.`;
   else{
     const i=band(s,o.t),[a,c]=s.p[i],[b,d]=s.p[i+1],y=conv(s,o.t);
@@ -391,9 +648,7 @@ function info(){
   clearTimeout(info.t);
   info.t=setTimeout(()=>{$('#live').textContent=S.map(z=>st[z.k].t==null?'':`${z.n} ${f2(conv(z,st[z.k].t))}`).filter(Boolean).join(', ')+(all?`. Tổng B00 ${f2(S.reduce((m,z)=>m+conv(z,st[z.k].t),0))}`:'')},700);
 }
-
 function save(){try{localStorage.setItem(KEY,JSON.stringify({v:Object.fromEntries(S.map(s=>[s.k,el[s.k].x.value])),sample,act}))}catch(e){}}
-
 function fromText(k){
   const o=st[k],u=el[k],v=parse(u.x.value);
   o.src='txt';
@@ -405,13 +660,11 @@ function fromRange(k){
   u.x.value=ft(v);u.x.removeAttribute('aria-invalid');
   Object.assign(o,{t:v,src:'rng',err:false});
 }
-function changed(k){sample=false;if(act!==k){act=k;mark()}info();save();kick()}
-
+function changed(k){sample=false;if(act!==k){act=k;mark()}info();save();started=true;kick()}
 function fill(v,isSample){
   for(const s of S){el[s.k].x.value=v[s.k]||'';fromText(s.k)}
-  sample=isSample;info();save();kick();
+  sample=isSample;info();save();started=true;kick();
 }
-
 for(const s of S){
   const u=el[s.k];
   u.x.addEventListener('input',()=>{fromText(s.k);changed(s.k)});
@@ -433,18 +686,18 @@ $('#copy').addEventListener('click',async()=>{
   }
   $('#msg').textContent=ok?'Đã sao chép kết quả.':'Trình xem chặn sao chép. Hãy chọn và chép thủ công.';
 });
-
 let saved=null;
 try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(saved&&!saved.sample&&saved.v&&typeof saved.v==='object'){
   for(const s of S){el[s.k].x.value=typeof saved.v[s.k]==='string'?saved.v[s.k]:'';fromText(s.k)}
-  sample=!!saved.sample;
+  sample=false;
   if(S.some(s=>s.k===saved.act))act=saved.act;
 }else{for(const s of S){el[s.k].x.value=SAMPLE[s.k];fromText(s.k)}sample=true}
-
 info();
-const ro=new ResizeObserver(draw);ro.observe(svg);
-setTimeout(kick,RM?0:550);
+const cro=new ResizeObserver(draw);cro.observe(svg);
+// count the scores up when the tool first comes into view
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){started=true;kick();io.disconnect()}},{threshold:.25});
+io.observe($('.box'));
 }
 </script>
 </body>
