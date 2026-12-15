@@ -109,6 +109,12 @@ main{position:relative;z-index:2}
 .hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;color:var(--mute);opacity:var(--g,1)}
 .open{min-height:46px;padding:0 26px;border-radius:999px;border:0;background:#fff;color:#0b0f1a;font-weight:600;font-size:16px;cursor:pointer;transition:transform .2s;pointer-events:auto}
 .open:hover{transform:translateY(-1px) scale(1.03)}
+html.gate,html.gate body{overflow:hidden;overscroll-behavior:none}
+.gate .open{animation:pulse 2s ease-out infinite}
+.open.nudge{animation:nudge .5s ease,pulse 2s ease-out .5s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 20px rgba(255,255,255,0)}}
+@keyframes nudge{30%{transform:scale(1.12)}60%{transform:scale(.96)}}
+.hint span{white-space:nowrap}
 .hint i{width:1px;height:42px;background:linear-gradient(#fff,transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{opacity:0}}
 .sub{position:absolute;left:max(4vw,16px);bottom:max(7vh,36px);margin:0;max-width:34ch;font-size:clamp(16px,1.6vw,19px);color:#e3e7ef;opacity:var(--w,0);transform:translateY(calc((1 - var(--w,0))*16px))}
@@ -118,7 +124,7 @@ main{position:relative;z-index:2}
 <section id="mo-dau" class="ch hero" data-s="0">
   <div class="pin">
     <p class="greet">Thân gửi tập thể lớp 12B2 (2k9) của thầy Hồ Viết Thống,</p>
-    <div class="hint"><button class="open" id="open" type="button">Mở thư</button><span>hoặc cuộn xuống</span><i aria-hidden="true"></i></div>
+    <div class="hint"><button class="open" id="open" type="button">Mở thư</button><span>Chạm để mở thư và nghe nhạc</span><i aria-hidden="true"></i></div>
     <h1 class="word" data-w="12B2">12B2</h1>
     <p class="sub">Một lá thư của anh Quốc Nam, kèm công cụ quy đổi điểm V-SAT khối B.</p>
   </div>
@@ -386,7 +392,14 @@ scs.forEach((s,i)=>{const im=imgs[i];if(im){im.style.objectPosition=`${conf[i].p
 const secs=[...document.querySelectorAll('main>section')],sceneOf=secs.map(s=>+s.dataset.s);
 const tocEl=$('.toc'),toc=[...tocEl.querySelectorAll('a')];
 const ring=$('#ring'),hero=secs[0],fin=secs[secs.length-1],openBtn=$('#open');
-openBtn.addEventListener('click',()=>{window.gui12b2Music&&window.gui12b2Music();scrollTo({top:hero.offsetTop+(hero.offsetHeight-innerHeight)*.72,behavior:RM?'auto':'smooth'})});
+const root=document.documentElement;let gated=true;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+root.classList.add('gate');scrollTo(0,0);
+function unlock(){if(!gated)return;gated=false;root.classList.remove('gate');window.gui12b2Music&&window.gui12b2Music();measure();kick()}
+addEventListener('click',()=>{if(gated)unlock()},true);
+addEventListener('keydown',e=>{if(gated&&!e.metaKey&&!e.ctrlKey&&!e.altKey)unlock()},true);
+['wheel','touchmove'].forEach(t=>addEventListener(t,()=>{if(gated){openBtn.classList.remove('nudge');void openBtn.offsetWidth;openBtn.classList.add('nudge')}},{passive:true}));
+openBtn.addEventListener('click',()=>{unlock();scrollTo({top:hero.offsetTop+(hero.offsetHeight-innerHeight)*.72,behavior:RM?'auto':'smooth'})});
 let tops=[],hts=[],vw=innerWidth,vh=innerHeight;
 function measure(){vw=innerWidth;vh=innerHeight;tops=secs.map(s=>s.offsetTop);hts=secs.map(s=>s.offsetHeight)}
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x;
@@ -740,41 +753,43 @@ io.observe($('.box'));
 
 <script>
 {
-/* background music: official upload embedded from YouTube, visible mini player */
+/* background music: official uploads embedded from YouTube in a small visible player */
 const ID='6Lrb6Yf21m8',box=document.getElementById('music'),btn=document.getElementById('mbtn'),ico=document.getElementById('mico'),root=document.documentElement;
+// 30 Pictures channel, OST Cảm Ơn Người Đã Thức Cùng Tôi: the song, one retry, then the official karaoke (instrumental) cut
+const IDS=[ID,ID,'1Q_7fplNQt4'];
 const PLAY='M4 2l12 7-12 7z',PAUSE='M4 2h4v14H4zM10 2h4v14h-4z',EVTS=['pointerdown','keydown','touchend'];
-let P=null,ready=false,want=true,playing=false,fadeT=0,pending=false;
+let P=null,ready=false,want=true,playing=false,fadeT=0,pending=false,idx=0,armed=false;
 try{if(localStorage.getItem('gui12b2-nhac')==='tat')want=false}catch(e){}
+const store=v=>{try{localStorage.setItem('gui12b2-nhac',v)}catch(e){}};
 function ui(on){playing=on;box.classList.toggle('on',on);ico.setAttribute('d',on?PAUSE:PLAY);btn.setAttribute('aria-label',on?'Tạm dừng nhạc':'Bật nhạc')}
-function fade(){clearInterval(fadeT);let v=0;P.setVolume(0);fadeT=setInterval(()=>{v+=3;P.setVolume(Math.min(v,70));if(v>=70)clearInterval(fadeT)},110)}
-function start(){if(!ready){pending=true;return}const muted=P.isMuted&&P.isMuted();if(playing&&!muted)return;P.unMute();P.playVideo();fade()}
-function onGesture(e){if(box.contains(e.target)||!want)return;start();if(ready)EVTS.forEach(t=>removeEventListener(t,onGesture,true))}
-window.gui12b2Music=()=>{want=true;try{localStorage.setItem('gui12b2-nhac','bat')}catch(e){}start()};
+function show(){box.hidden=false;root.classList.add('has-music')}
+function noMusic(){box.hidden=true;root.classList.remove('has-music');const h=document.querySelector('.hint span');if(h)h.textContent='Chạm để mở thư'}
+function fade(){clearInterval(fadeT);let v=0;try{P.setVolume(0)}catch(e){}
+  fadeT=setInterval(()=>{v+=3;try{P.setVolume(Math.min(v,70))}catch(e){clearInterval(fadeT)}if(v>=70)clearInterval(fadeT)},110)}
+function start(){if(!ready){pending=true;return}
+  try{const muted=P.isMuted();if(playing&&!muted)return;P.unMute();P.playVideo();fade()}catch(e){}}
+function onGesture(e){if(box.contains(e.target)||!want)return;start();if(ready&&playing)EVTS.forEach(t=>removeEventListener(t,onGesture,true))}
+window.gui12b2Music=()=>{if(want)start()};
 btn.addEventListener('click',()=>{
   if(!ready)return;
-  if(playing){P.pauseVideo();want=false;try{localStorage.setItem('gui12b2-nhac','tat')}catch(e){}}
-  else{want=true;try{localStorage.setItem('gui12b2-nhac','bat')}catch(e){}P.unMute();P.playVideo();fade()}
+  try{if(playing){P.pauseVideo();want=false;store('tat')}else{want=true;store('bat');P.unMute();P.playVideo();fade()}}catch(e){}
 });
-// official uploads on the 30 Pictures channel (OST Cảm Ơn Người Đã Thức Cùng Tôi): the song, one retry, then the official karaoke (instrumental) cut
-const IDS=[ID,ID,'1Q_7fplNQt4'];let idx=0,armed=false;
-function make(){
-  const id=IDS[idx];
-  if(!document.getElementById('ytp')){const d=document.createElement('div');d.id='ytp';box.querySelector('.yt').append(d)}
-  P=new YT.Player('ytp',{videoId:id,width:160,height:90,
-    playerVars:{autoplay:0,loop:1,playlist:id,controls:0,playsinline:1,rel:0,disablekb:1,iv_load_policy:3},
+window.onYouTubeIframeAPIReady=()=>{
+  P=new YT.Player('ytp',{videoId:IDS[0],width:160,height:90,
+    playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,disablekb:1,iv_load_policy:3},
     events:{
-      onReady:()=>{ready=true;
-        if(want||pending){start();if(!armed){armed=true;EVTS.forEach(t=>addEventListener(t,onGesture,true))}}},
-      onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){box.hidden=false;root.classList.add('has-music')}ui(e.data===YT.PlayerState.PLAYING||e.data===YT.PlayerState.BUFFERING)},
-      onError:()=>{ready=false;ui(false);try{P.destroy()}catch(e){}
-        if(++idx<IDS.length)setTimeout(make,1200);else{box.hidden=true;root.classList.remove('has-music')}}
+      onReady:()=>{ready=true;if(want||pending)start();
+        if(!armed){armed=true;EVTS.forEach(t=>addEventListener(t,onGesture,true))}
+        setTimeout(()=>{if(ready&&idx<IDS.length)show()},2500)},
+      onStateChange:e=>{const st=e.data;
+        if(st===YT.PlayerState.ENDED){try{P.seekTo(0);P.playVideo()}catch(x){}return}
+        if(st===YT.PlayerState.PLAYING)show();
+        ui(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING)},
+      onError:()=>{ui(false);clearInterval(fadeT);
+        if(++idx<IDS.length)setTimeout(()=>{try{P.loadVideoById(IDS[idx])}catch(x){}},1200);else noMusic()}
     }});
-  // show the bar once the player is ready even before sound is allowed, so the play button is reachable
-  setTimeout(()=>{if(ready&&IDS[idx]===id){box.hidden=false;root.classList.add('has-music')}},2500);
-}
-window.onYouTubeIframeAPIReady=make;
-const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;
-s.onerror=()=>{box.hidden=true};document.body.append(s);
+};
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;s.onerror=noMusic;document.body.append(s);
 }
 </script>
 </body>
