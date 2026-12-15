@@ -764,6 +764,9 @@ io.observe($('.box'));
    Buffered silently on load; starts from the top when the letter is opened. Where the browser refuses to start
    sound from outside the video (Safari), the player appears and asks for one tap on the video itself.
    Chat apps' built-in browsers often block YouTube embeds, so there the page offers to reopen in a real browser. */
+const DBG=/[?&]debug/.test(location.search);let dbgEl=null;const T0=performance.now();
+function dbg(m){if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('pre');dbgEl.style.cssText='position:fixed;z-index:99;left:8px;top:64px;max-width:calc(100% - 16px);max-height:60vh;overflow:auto;margin:0;padding:10px;background:rgba(0,0,0,.85);color:#7ff2c4;font:12px/1.4 monospace;border-radius:8px;white-space:pre-wrap';document.body.append(dbgEl)}dbgEl.textContent+=`${Math.round(performance.now()-T0)}ms ${m}\n`}
+dbg('UA '+navigator.userAgent);
 const ID='6Lrb6Yf21m8',box=document.getElementById('music'),btn=document.getElementById('mbtn'),ico=document.getElementById('mico'),sub=document.getElementById('msub'),root=document.documentElement;
 const IDS=[ID,ID,'1Q_7fplNQt4'];// 30 Pictures: the song, one retry, then the official karaoke cut
 const UA=navigator.userAgent;
@@ -780,21 +783,21 @@ function ui(on){playing=on;box.classList.toggle('on',on);ico.setAttribute('d',on
 function show(){box.hidden=false;root.classList.add('has-music')}
 function hide(){box.hidden=true;root.classList.remove('has-music')}
 function untap(){box.classList.remove('tap');sub.textContent=ART}
-function tapMode(){if(failed||inApp)return hide();box.classList.add('tap');sub.textContent='Chạm vào video để bật nhạc';show()}
-function noMusic(){failed=true;hide();const h=document.querySelector('.hint span');if(h)h.textContent='Chạm để mở thư'}
+function tapMode(){dbg('tapMode (inApp='+inApp+')');if(failed||inApp)return hide();box.classList.add('tap');sub.textContent='Chạm vào video để bật nhạc';show()}
+function noMusic(){dbg('noMusic');failed=true;hide();const h=document.querySelector('.hint span');if(h)h.textContent='Chạm để mở thư'}
 function rise(){clearInterval(fadeT);let v=35;try{P.setVolume(v)}catch(e){}
   fadeT=setInterval(()=>{v+=8;try{P.setVolume(Math.min(v,75))}catch(e){clearInterval(fadeT)}if(v>=75)clearInterval(fadeT)},60)}
 function prime(){priming=true;try{P.mute();P.playVideo()}catch(e){}
   setTimeout(()=>{if(priming){priming=false;try{P.pauseVideo();P.seekTo(0,true)}catch(e){}}},5000)}
 function audible(){try{return playing&&!P.isMuted()}catch(e){return false}}
-function start(){opened=true;if(failed)return;if(!ready){pending=true;return}
+function start(){opened=true;dbg('start: ready='+ready+' failed='+failed+' playing='+playing);if(failed)return;if(!ready){pending=true;return}
   try{
     const wasPriming=priming;priming=false;
     if(audible())return;
     if(wasPriming||(!playing&&P.getCurrentTime()>1))P.seekTo(0,true);
     P.unMute();rise();P.playVideo();
   }catch(e){}
-  clearTimeout(checkT);checkT=setTimeout(()=>{if(!audible())tapMode()},1600);
+  clearTimeout(checkT);checkT=setTimeout(()=>{let m='?';try{m=P.isMuted()}catch(e){}dbg('check 1.6s: playing='+playing+' muted='+m);if(!audible())tapMode()},1600);
 }
 function onGesture(e){if(!opened||box.contains(e.target)||!want||failed)return;if(!audible())start()}
 window.gui12b2Music=()=>{if(want)start();else opened=true};
@@ -802,14 +805,14 @@ btn.addEventListener('click',()=>{
   if(!ready)return;
   try{if(audible()){P.pauseVideo();want=false;store('tat')}else{want=true;store('bat');start()}}catch(e){}
 });
-window.onYouTubeIframeAPIReady=()=>{
+window.onYouTubeIframeAPIReady=()=>{dbg('YT API loaded');
   P=new YT.Player('ytp',{videoId:IDS[0],width:160,height:90,
     playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,disablekb:1,iv_load_policy:3,origin:location.origin},
     events:{
-      onReady:()=>{ready=true;
+      onReady:()=>{ready=true;dbg('player ready');
         if(!armed){armed=true;EVTS.forEach(t=>addEventListener(t,onGesture,true))}
         if(pending&&want)start();else prime()},
-      onStateChange:e=>{const st=e.data;
+      onStateChange:e=>{const st=e.data;dbg('state '+st+(priming?' (priming)':''));
         if(priming){if(st===YT.PlayerState.PLAYING){priming=false;try{P.pauseVideo();P.seekTo(0,true)}catch(x){}}return}
         if(st===YT.PlayerState.ENDED){try{P.seekTo(0);P.playVideo()}catch(x){}return}
         const on=opened&&(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING);
@@ -818,12 +821,13 @@ window.onYouTubeIframeAPIReady=()=>{
           try{if(P.isMuted()){P.unMute();rise()}}catch(x){}
           want=true;untap();show()}
       },
-      onError:()=>{ui(false);untap();hide();clearInterval(fadeT);clearTimeout(checkT);priming=false;
+      onError:e=>{dbg('ERROR code '+e.data);ui(false);untap();hide();clearInterval(fadeT);clearTimeout(checkT);priming=false;
         if(++idx<IDS.length)setTimeout(()=>{try{opened&&want?(P.loadVideoById(IDS[idx]),clearTimeout(checkT),checkT=setTimeout(()=>{if(!audible())tapMode()},2500)):P.cueVideoById(IDS[idx])}catch(x){}},1200);
         else noMusic()}
     }});
 };
-const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;s.onerror=noMusic;document.body.append(s);
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;s.onerror=()=>{dbg('YT API script blocked');noMusic()};document.body.append(s);
+setTimeout(()=>{if(!ready)dbg('player NOT ready after 8s')},8000);
 }
 </script>
 </body>
